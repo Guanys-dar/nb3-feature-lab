@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Nano Banana 3 — 6 Hidden Capabilities Interactive Lab</title>
-<meta name="description" content="6 zero-shot experiments with Gemini Nano Banana 3 API ($1.24 total): spectrogram audio editing, 360° sphere + CV channels, native RGBA multiplane camera, knolling disassembly, visual-prompting relighting, and 2.5D holographic parallax cards." />
+<title>Nano Banana 3 — 7 Hidden Capabilities Interactive Lab</title>
+<meta name="description" content="7 zero-shot experiments with Gemini Nano Banana 3 API ($1.34 total): spectrogram audio editing, 360° sphere + CV, native RGBA multiplane camera, knolling, visual-prompt relighting, 2.5D holo cards, and 3D anamorphic stained-glass sculpture." />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Nano Banana 3 — 6 Hidden Capabilities Interactive Lab" />
-<meta property="og:description" content="Audio Edit · 360° Sphere + CV · Multiplane RGBA · Knolling · Visual-Prompt Relight · 2.5D Holo Cards." />
+<meta property="og:title" content="Nano Banana 3 — 7 Hidden Capabilities Interactive Lab" />
+<meta property="og:description" content="Audio Edit · 360° Sphere + CV · Multiplane RGBA · Knolling · Relight · 2.5D Holo Cards · 3D Anamorphic Sculpture." />
 <meta property="og:image" content="https://guanys-dar.github.io/nb3-feature-lab/og-cover.jpg" />
 <meta property="og:url" content="https://guanys-dar.github.io/nb3-feature-lab/" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Nano Banana 3 — 6 Hidden Capabilities Interactive Lab" />
-<meta name="twitter:description" content="34 live NB3 API calls ($1.24 total). Interactive 2.5D Holo Cards, 360° Sphere, Multiplane RGBA & copyable prompts." />
+<meta name="twitter:title" content="Nano Banana 3 — 7 Hidden Capabilities Interactive Lab" />
+<meta name="twitter:description" content="36 live NB3 API calls ($1.34 total). Interactive 3D Anamorphic Sculpture, 2.5D Holo Cards, 360° Sphere & copyable prompts." />
 <meta name="twitter:image" content="https://guanys-dar.github.io/nb3-feature-lab/og-cover.jpg" />
 <script src="./three.min.js"></script>
 <style>
@@ -540,6 +540,90 @@
   }
   .binder-meta span:last-child { font-size: 11px; color: var(--accent); font-family: ui-monospace, monospace; }
 
+
+  /* ==================== T7 3D ANAMORPHIC SCULPTURE ==================== */
+  .ana-stage {
+    position: relative;
+    width: 100%; height: 68vh; min-height: 540px;
+    border-radius: 16px; overflow: hidden;
+    border: 1px solid var(--border);
+    background: radial-gradient(circle at 50% 44%, #f4f5f7 0%, #e5e7eb 62%, #d4d7de 100%);
+    user-select: none; touch-action: none; cursor: grab;
+    transition: background 0.3s ease;
+  }
+  .ana-stage:active { cursor: grabbing; }
+  .ana-stage.dark-gallery {
+    background: radial-gradient(circle at 50% 44%, #181d2b 0%, #0d1018 65%, #06080d 100%);
+  }
+  .ana-header {
+    position: absolute; top: 20px; left: 24px; z-index: 12; pointer-events: none;
+  }
+  .ana-header h3 {
+    font-size: 26px; font-weight: 800; letter-spacing: -0.025em;
+    color: #181b22; transition: color 0.3s ease;
+  }
+  .ana-header p {
+    font-size: 12.5px; font-weight: 500; color: #525968; margin-top: 4px;
+    transition: color 0.3s ease;
+  }
+  .ana-stage.dark-gallery .ana-header h3 { color: #f1f5f9; }
+  .ana-stage.dark-gallery .ana-header p { color: #94a3b8; }
+
+  .ana-angle-pill {
+    position: absolute; top: 20px; right: 20px; z-index: 12;
+    padding: 7px 14px; border-radius: 999px;
+    font-family: ui-monospace, Menlo, monospace; font-size: 12px; font-weight: 700;
+    background: rgba(24, 27, 34, 0.84); color: #f8fafc;
+    border: 1px solid rgba(255,255,255,0.14);
+    backdrop-filter: blur(10px);
+    transition: all 0.18s ease;
+  }
+  .ana-angle-pill.aligned {
+    background: #dc2626; color: #fff; border-color: #fca5a5;
+    box-shadow: 0 0 22px rgba(220, 38, 38, 0.55);
+  }
+
+  .ana-controls {
+    position: absolute; bottom: 18px; left: 20px; right: 20px; z-index: 14;
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(14px);
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    border-radius: 14px; padding: 11px 16px;
+    color: #1e293b;
+    transition: all 0.25s ease;
+  }
+  .ana-stage.dark-gallery .ana-controls {
+    background: rgba(14, 17, 25, 0.86); border-color: rgba(255,255,255,0.14); color: #e2e8f0;
+  }
+  .ana-slider-grp {
+    display: flex; align-items: center; gap: 10px; flex: 1; min-width: 240px;
+    font-size: 12.5px; font-weight: 700;
+  }
+  .ana-slider-grp input[type=range] {
+    flex: 1; cursor: pointer; accent-color: #181b22;
+  }
+  .ana-stage.dark-gallery .ana-slider-grp input[type=range] { accent-color: var(--accent); }
+  .ana-slider-grp.aligned input[type=range] { accent-color: #dc2626 !important; }
+  .ana-readout {
+    min-width: 108px; font-family: ui-monospace, Menlo, monospace; font-size: 12px;
+    color: #475569; text-align: right;
+  }
+  .ana-stage.dark-gallery .ana-readout { color: #cbd5e1; }
+  .ana-slider-grp.aligned .ana-readout { color: #dc2626; font-weight: 800; }
+
+  .ana-btn {
+    background: rgba(15, 23, 42, 0.08); color: #0f172a;
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 650; cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .ana-btn:hover { background: rgba(15, 23, 42, 0.15); }
+  .ana-btn.active { background: #dc2626; color: #fff; border-color: #dc2626; }
+  .ana-stage.dark-gallery .ana-btn {
+    background: rgba(255,255,255,0.08); color: #e2e8f0; border-color: rgba(255,255,255,0.16);
+  }
+  .ana-stage.dark-gallery .ana-btn.active { background: #dc2626; color: #fff; border-color: #dc2626; }
+
 </style>
 </head>
 <body>
@@ -548,8 +632,8 @@
   <div class="brand">
     <span class="badge">Nano Banana 3</span>
     <div>
-      <h1>6 Hidden Capabilities — Interactive Test Lab</h1>
-      <div class="sub">34 live NB3 API calls · Total settled cost: $1.24 · All original scenes &amp; copyable prompts</div>
+      <h1>7 Hidden Capabilities — Interactive Test Lab</h1>
+      <div class="sub">36 live NB3 API calls · Total settled cost: $1.34 · All original scenes &amp; copyable prompts</div>
     </div>
   </div>
   <nav class="tabs" id="mainTabs">
@@ -559,6 +643,7 @@
     <button data-tab="t4">T4 · Knolling + Ghost Shadow</button>
     <button data-tab="t5">T5 · Visual-Prompt Relight</button>
     <button data-tab="t6">T6 · 2.5D Holo Cards</button>
+    <button data-tab="t7">T7 · 3D Anamorphic Art</button>
     <button id="shareLinkBtn" style="background:rgba(56,189,248,0.14);color:#7dd3fc;border-color:rgba(56,189,248,0.4)" title="Copy direct link to current tab">🔗 Share</button>
   </nav>
 </header>
@@ -924,6 +1009,52 @@
     </div>
   </section>
 
+
+  <!-- ==================== PANEL T7 ==================== -->
+  <section class="panel" id="panel-t7">
+    <div class="section-head">
+      <div>
+        <h2>T7 · 3D Anamorphic Perspective Sculpture (787 Floating Stained-Glass Shards)</h2>
+        <p>Inspired by @Ayu_AI_0912's viral Nano Banana 3 perspective illusion: from the side (<code>75°</code>), 787 floating stained-glass &amp; gold-leaf fragments look like an abstract cloud suspended in mid-air; sweep the viewpoint to <strong>0° Front</strong> and every shard locks mathematically into a 2K hovering hummingbird. Generated, depth-mapped, and segmented from Nano Banana 3 ($0.09 total).</p>
+      </div>
+    </div>
+
+    <div class="ana-stage" id="anaStage">
+      <div class="ana-header">
+        <h3>What does it look like from the front?</h3>
+        <p>787 hand-cut stained-glass &amp; gold-leaf shards · Art &amp; zero-shot depth by Nano Banana 3</p>
+      </div>
+      <div class="ana-angle-pill" id="anaPill">LEFT 72°</div>
+
+      <div class="ana-controls">
+        <div class="ana-slider-grp" id="anaViewGrp">
+          <span>Viewpoint</span>
+          <input type="range" id="anaYaw" min="-82" max="82" step="0.2" value="-72" />
+          <span class="ana-readout" id="anaYawLbl">Left 72°</span>
+        </div>
+
+        <div class="ana-slider-grp" style="flex:0 0 185px; min-width:170px">
+          <span>Depth</span>
+          <input type="range" id="anaDepth" min="0.0" max="1.5" step="0.02" value="1.0" />
+          <span class="ana-readout" style="min-width:42px" id="anaDepthLbl">1.00x</span>
+        </div>
+
+        <button class="ana-btn active" id="anaSweepBtn">⏸ Auto-Sweep</button>
+        <button class="ana-btn" id="anaFrontBtn">Snap Front (0°)</button>
+        <button class="ana-btn" id="anaSideBtn">Side Cloud</button>
+        <button class="ana-btn" id="anaThemeBtn">🌙 Dark Gallery</button>
+      </div>
+    </div>
+
+    <div class="prompt-box">
+      <div class="prompt-head">
+        <span>Exact NB3 Prompts — 2K Transparent Stained-Glass Hummingbird + Zero-Shot Depth Map</span>
+        <button class="btn" onclick="copyText('t7PromptText', this)">Copy Prompts</button>
+      </div>
+      <div class="prompt-text" id="t7PromptText"></div>
+    </div>
+  </section>
+
 </main>
 
 <script>
@@ -940,7 +1071,7 @@ function copyText(id, btn) {
 // Tab switching
 const tabBtns = document.querySelectorAll('#mainTabs button');
 const panels = document.querySelectorAll('.panel');
-let sphereInit = false, mpInit = false;
+let sphereInit = false, mpInit = false, anaInit = false;
 
 function activateTab(target, pushHash=true) {
   tabBtns.forEach(b => { if (b.dataset.tab) b.classList.toggle('active', b.dataset.tab === target); });
@@ -950,6 +1081,8 @@ function activateTab(target, pushHash=true) {
   if (target === 't2' && window.resizeSphere) window.resizeSphere();
   if (target === 't3' && !mpInit) { initMultiplane(); mpInit = true; }
   if (target === 't3' && window.resizeMultiplane) window.resizeMultiplane();
+  if (target === 't7' && !anaInit) { initAnamorphic(); anaInit = true; }
+  if (target === 't7' && window.resizeAnamorphic) window.resizeAnamorphic();
 }
 tabBtns.forEach(btn => {
   if (!btn.dataset.tab) return;
@@ -963,11 +1096,11 @@ document.getElementById('shareLinkBtn').addEventListener('click', (e) => {
 });
 window.addEventListener('hashchange', () => {
   const h = location.hash.replace('#', '');
-  if (['t1','t2','t3','t4','t5','t6'].includes(h)) activateTab(h, false);
+  if (['t1','t2','t3','t4','t5','t6','t7'].includes(h)) activateTab(h, false);
 });
 (() => {
   const h = location.hash.replace('#', '');
-  if (['t1','t2','t3','t4','t5','t6'].includes(h)) activateTab(h, false);
+  if (['t1','t2','t3','t4','t5','t6','t7'].includes(h)) activateTab(h, false);
 })();
 
 // ==================== T1 AUDIO SPECTROGRAM ====================
@@ -1811,6 +1944,276 @@ const HOLO_CARDS = [
     }
   })();
 })();
+
+
+// ==================== T7 3D ANAMORPHIC SCULPTURE ====================
+document.getElementById('t7PromptText').textContent =
+`[2K Artwork · nb3 t2i --background transparent --resolution 2K] Museum-grade fine-art stained-glass and sea-glass mosaic sculpture illustration of a single magnificent hummingbird hovering in mid-air facing right with wings dramatically fanned upward and backward, isolated cleanly on a completely transparent background. The entire bird is meticulously assembled from hundreds of distinct, crisp, hand-cut jewel-toned stained-glass shards, opalescent sea-glass tiles, ceramic mosaic chips, and tiny hammered gold-leaf bevel fragments: shimmering emerald green and deep sapphire blue wing feathers, vibrant ruby-crimson iridescent throat gorget, turquoise tail plumes, a delicate dark glossy eye, and a slender brushed-gold beak, with three floating amber-and-magenta glass blossom petals near the tip of its beak.
+
+[Zero-Shot Depth · nb3 i2i] Zero-shot monocular depth map estimation of the exact stained-glass hummingbird mosaic sculpture on solid black (#000000): nearest 3D volumes in white, mid-body in medium gray, farther rear wing and tail in darker gray.
+
+[3D Perspective Math] Each of the 787 convex Voronoi shards sits at Z = z_i (blending NB3 depth + golden-ratio scatter) with vertices scaled by (D_cam - z_i) / D_cam so every ray aligns sub-pixel identically at 0° Front.`;
+
+function initAnamorphic() {
+  const stage = document.getElementById('anaStage');
+  const yawSlider = document.getElementById('anaYaw');
+  const yawLbl = document.getElementById('anaYawLbl');
+  const viewGrp = document.getElementById('anaViewGrp');
+  const pill = document.getElementById('anaPill');
+  const depthSlider = document.getElementById('anaDepth');
+  const depthLbl = document.getElementById('anaDepthLbl');
+  const sweepBtn = document.getElementById('anaSweepBtn');
+  const themeBtn = document.getElementById('anaThemeBtn');
+
+  const CAM_DIST = 11.0;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(34, stage.clientWidth / stage.clientHeight, 0.1, 100);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  stage.prepend(renderer.domElement);
+
+  const shadowCanvas = document.createElement('canvas');
+  shadowCanvas.width = 256; shadowCanvas.height = 256;
+  const sctx = shadowCanvas.getContext('2d');
+  const grad = sctx.createRadialGradient(128, 128, 10, 128, 128, 124);
+  grad.addColorStop(0, 'rgba(15, 23, 42, 0.16)');
+  grad.addColorStop(0.6, 'rgba(15, 23, 42, 0.06)');
+  grad.addColorStop(1, 'rgba(15, 23, 42, 0.0)');
+  sctx.fillStyle = grad; sctx.fillRect(0, 0, 256, 256);
+  const shadowTex = new THREE.CanvasTexture(shadowCanvas);
+  const floorShadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(8.5, 8.5),
+    new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })
+  );
+  floorShadow.rotation.x = -Math.PI / 2;
+  floorShadow.position.y = -2.65;
+  scene.add(floorShadow);
+
+  const texLoader = new THREE.TextureLoader();
+  const birdTex = texLoader.load('./assets/t7_hummingbird.webp');
+  birdTex.minFilter = THREE.LinearMipmapLinearFilter;
+  birdTex.magFilter = THREE.LinearFilter;
+  birdTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
+  const uniforms = {
+    uTex: { value: birdTex },
+    uDepth: { value: 1.0 },
+    uCamDist: { value: CAM_DIST },
+    uOblique: { value: 1.0 },
+    uTime: { value: 0.0 },
+    uDark: { value: 0.0 }
+  };
+
+  fetch('./assets/t7_shards.bin')
+    .then(r => r.arrayBuffer())
+    .then(buf => {
+      const hdr = new Uint32Array(buf, 0, 2);
+      const vCount = hdr[1];
+      const raw = new Float32Array(buf, 8);
+
+      const uvs = new Float32Array(vCount * 2);
+      const zUnits = new Float32Array(vCount);
+      const seeds = new Float32Array(vCount);
+      const edges = new Float32Array(vCount);
+      const dummyPos = new Float32Array(vCount * 3);
+
+      for (let i = 0; i < vCount; i++) {
+        const o = i * 5;
+        const u = raw[o], v = raw[o + 1], zu = raw[o + 2], sd = raw[o + 3], ed = raw[o + 4];
+        uvs[i * 2] = u; uvs[i * 2 + 1] = v;
+        zUnits[i] = zu;
+        seeds[i] = sd;
+        edges[i] = ed;
+        dummyPos[i * 3] = (u - 0.5) * 6.4;
+        dummyPos[i * 3 + 1] = (v - 0.5) * 4.8;
+        dummyPos[i * 3 + 2] = zu * 4.2;
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(dummyPos, 3));
+      geo.setAttribute('aUv', new THREE.BufferAttribute(uvs, 2));
+      geo.setAttribute('aZUnit', new THREE.BufferAttribute(zUnits, 1));
+      geo.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1));
+      geo.setAttribute('aEdge', new THREE.BufferAttribute(edges, 1));
+
+      const mat = new THREE.ShaderMaterial({
+        side: THREE.DoubleSide,
+        transparent: false,
+        uniforms,
+        vertexShader: `
+          attribute vec2 aUv;
+          attribute float aZUnit;
+          attribute float aSeed;
+          attribute float aEdge;
+          uniform float uDepth;
+          uniform float uCamDist;
+          uniform float uOblique;
+          uniform float uTime;
+          varying vec2 vUv;
+          varying float vZUnit;
+          varying float vSeed;
+          varying float vEdge;
+          void main() {
+            vUv = aUv;
+            vZUnit = aZUnit;
+            vSeed = aSeed;
+            vEdge = aEdge;
+            float z = aZUnit * uDepth * 4.15;
+            float scale = (uCamDist - z) / uCamDist;
+            vec2 p0 = vec2((aUv.x - 0.5) * 6.3, (aUv.y - 0.5) * 4.725);
+            float drift = sin(uTime * 1.3 + aSeed * 6.2831) * 0.025 * uOblique;
+            vec3 pos = vec3(p0.x * scale, p0.y * scale + drift, z);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform sampler2D uTex;
+          uniform float uOblique;
+          uniform float uTime;
+          uniform float uDark;
+          varying vec2 vUv;
+          varying float vZUnit;
+          varying float vSeed;
+          varying float vEdge;
+          void main() {
+            vec4 tex = texture2D(uTex, vUv);
+            if (tex.a < 0.14) discard;
+            vec3 col = tex.rgb;
+            float rim = smoothstep(0.84, 1.0, vEdge) * 0.22 * uOblique;
+            float glint = pow(max(0.0, sin(uTime * 1.4 + vSeed * 25.0 + vZUnit * 3.0)), 8.0) * 0.14 * uOblique;
+            float depthCue = 1.0 + vZUnit * 0.08 * uOblique;
+            col = col * depthCue + vec3(1.0, 0.96, 0.85) * (rim + glint);
+            if (uDark < 0.5) {
+              float haze = max(0.0, -vZUnit) * 0.10 * uOblique;
+              col = mix(col, vec3(0.92, 0.93, 0.95), haze);
+            }
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      });
+
+      const shardMesh = new THREE.Mesh(geo, mat);
+      shardMesh.frustumCulled = false;
+      scene.add(shardMesh);
+    });
+
+  let yawDeg = -72, targetYaw = -72;
+  let pitchDeg = 4, targetPitch = 4;
+  let autoSweep = true;
+  let dragging = false, sx = 0, sy = 0, sYaw = 0, sPitch = 0;
+
+  function setSweep(on) {
+    autoSweep = on;
+    sweepBtn.classList.toggle('active', on);
+    sweepBtn.textContent = on ? '⏸ Auto-Sweep' : '▶ Auto-Sweep';
+  }
+
+  yawSlider.oninput = () => {
+    setSweep(false);
+    let v = Number(yawSlider.value);
+    if (Math.abs(v) < 2.2) { v = 0; yawSlider.value = 0; }
+    targetYaw = v;
+    targetPitch = 0;
+  };
+  depthSlider.oninput = () => {
+    const d = Number(depthSlider.value);
+    uniforms.uDepth.value = d;
+    depthLbl.textContent = d.toFixed(2) + 'x';
+  };
+  sweepBtn.onclick = () => setSweep(!autoSweep);
+  document.getElementById('anaFrontBtn').onclick = () => {
+    setSweep(false); targetYaw = 0; targetPitch = 0; yawSlider.value = 0;
+  };
+  document.getElementById('anaSideBtn').onclick = () => {
+    setSweep(false); targetYaw = -74; targetPitch = 6; yawSlider.value = -74;
+  };
+  themeBtn.onclick = () => {
+    const dark = stage.classList.toggle('dark-gallery');
+    uniforms.uDark.value = dark ? 1.0 : 0.0;
+    themeBtn.textContent = dark ? '☀ Light Gallery' : '🌙 Dark Gallery';
+    floorShadow.material.opacity = dark ? 0.0 : 1.0;
+  };
+
+  stage.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.ana-controls, button, input')) return;
+    setSweep(false);
+    dragging = true; sx = e.clientX; sy = e.clientY; sYaw = targetYaw; sPitch = targetPitch;
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    targetYaw = Math.max(-85, Math.min(85, sYaw + (e.clientX - sx) * 0.25));
+    targetPitch = Math.max(-28, Math.min(28, sPitch + (e.clientY - sy) * 0.18));
+    yawSlider.value = targetYaw.toFixed(1);
+  });
+  window.addEventListener('pointerup', () => dragging = false);
+
+  window.resizeAnamorphic = () => {
+    if (!stage.clientWidth) return;
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+  };
+  window.addEventListener('resize', window.resizeAnamorphic);
+
+  let tSec = 0;
+  function choreoYaw(t) {
+    const cycle = t % 13.0;
+    const ease = x => x < 0.5 ? 2*x*x : 1 - Math.pow(-2*x + 2, 2)/2;
+    if (cycle < 3.4) return -74 * (1 - ease(cycle / 3.4));
+    if (cycle < 5.8) return 0;
+    if (cycle < 9.2) return 74 * ease((cycle - 5.8) / 3.4);
+    if (cycle < 10.0) return 74;
+    return 74 - 148 * ease((cycle - 10.0) / 3.0);
+  }
+
+  let lastTs = performance.now();
+  (function animateAna(now) {
+    requestAnimationFrame(animateAna);
+    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
+    if (!document.getElementById('panel-t7').classList.contains('active')) return;
+
+    uniforms.uTime.value += dt;
+    if (autoSweep && !dragging) {
+      tSec += dt;
+      targetYaw = choreoYaw(tSec);
+      targetPitch = Math.sin(targetYaw * Math.PI / 180) * 5.0;
+      yawSlider.value = targetYaw.toFixed(1);
+    }
+
+    yawDeg += (targetYaw - yawDeg) * 0.14;
+    pitchDeg += (targetPitch - pitchDeg) * 0.14;
+
+    const aligned = Math.abs(yawDeg) < 1.8 && Math.abs(pitchDeg) < 2.2;
+    const dispYaw = aligned ? 0 : Math.round(yawDeg);
+    viewGrp.classList.toggle('aligned', aligned);
+    pill.classList.toggle('aligned', aligned);
+    if (aligned) {
+      yawLbl.textContent = 'FRONT · 0°';
+      pill.textContent = '● FRONT ALIGNED · 0°';
+    } else if (dispYaw < 0) {
+      yawLbl.textContent = `Left ${Math.abs(dispYaw)}°`;
+      pill.textContent = `LEFT ${Math.abs(dispYaw)}°`;
+    } else {
+      yawLbl.textContent = `Right ${dispYaw}°`;
+      pill.textContent = `RIGHT ${dispYaw}°`;
+    }
+
+    const yawRad = THREE.MathUtils.degToRad(yawDeg);
+    const pitchRad = THREE.MathUtils.degToRad(pitchDeg);
+    uniforms.uOblique.value = Math.min(1.0, (Math.abs(yawRad) + Math.abs(pitchRad)) / 0.35);
+
+    camera.position.set(
+      CAM_DIST * Math.sin(yawRad) * Math.cos(pitchRad),
+      CAM_DIST * Math.sin(pitchRad),
+      CAM_DIST * Math.cos(yawRad) * Math.cos(pitchRad)
+    );
+    camera.lookAt(0, 0, 0);
+    renderer.render(scene, camera);
+  })(performance.now());
+}
+
 </script>
 </body>
 </html>
