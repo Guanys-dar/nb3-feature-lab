@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nano Banana 3 — 5 Hidden Capabilities Interactive Lab</title>
+<meta name="description" content="5 zero-shot experiments with Gemini Nano Banana 3 API ($0.88 total): spectrogram audio editing, 360° sphere + CV channels, native RGBA multiplane camera, knolling disassembly, and visual-prompting optical relighting." />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Nano Banana 3 — 5 Hidden Capabilities Interactive Lab" />
+<meta property="og:description" content="Zero-shot spectrogram audio edit · 360° Sphere + Depth/Normals/Segments · Native RGBA Multiplane Camera · Knolling + Ghost Shadow · Visual-Prompt Relighting." />
+<meta property="og:image" content="https://guanys-dar.github.io/nb3-feature-lab/og-cover.jpg" />
+<meta property="og:url" content="https://guanys-dar.github.io/nb3-feature-lab/" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Nano Banana 3 — 5 Hidden Capabilities Interactive Lab" />
+<meta name="twitter:description" content="22 live NB3 API calls ($0.88 total). Interactive 360° sphere, Multiplane RGBA camera, spectrogram audio editor & copyable prompts." />
+<meta name="twitter:image" content="https://guanys-dar.github.io/nb3-feature-lab/og-cover.jpg" />
+<script src="./three.min.js"></script>
+<style>
+  :root {
+    --bg: #090b10;
+    --panel: #11151f;
+    --panel-2: #171c29;
+    --border: #242c3d;
+    --text: #eef2f8;
+    --muted: #8b97ad;
+    --accent: #facc15;
+    --accent-2: #38bdf8;
+    --accent-3: #34d399;
+    --danger: #f43f5e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  header {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(9, 11, 16, 0.88);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .badge {
+    background: rgba(250, 204, 21, 0.14);
+    color: var(--accent);
+    border: 1px solid rgba(250, 204, 21, 0.35);
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    padding: 4px 9px; border-radius: 999px; text-transform: uppercase;
+  }
+  .brand h1 { font-size: 16px; font-weight: 650; letter-spacing: -0.01em; }
+  .brand .sub { font-size: 12px; color: var(--muted); }
+
+  nav.tabs {
+    display: flex; gap: 6px; flex-wrap: wrap;
+  }
+  nav.tabs button {
+    background: var(--panel);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 7px 13px; border-radius: 9px;
+    font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.16s ease;
+  }
+  nav.tabs button:hover { color: var(--text); border-color: #3a465e; }
+  nav.tabs button.active {
+    background: var(--accent); color: #090b10; border-color: var(--accent);
+  }
+
+  main { max-width: 1440px; margin: 0 auto; padding: 20px 24px 48px; }
+  .panel { display: none; animation: fadeIn 0.2s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .section-head {
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .section-head h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  .section-head p { font-size: 13.5px; color: var(--muted); margin-top: 4px; max-width: 760px; line-height: 1.5; }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .btn {
+    background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 14px; border-radius: 8px;
+    font-size: 12.5px; font-weight: 600; cursor: pointer;
+    transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { border-color: #4b5a78; background: #1f2638; }
+  .btn.active, .btn.primary {
+    background: var(--accent); color: #090b10; border-color: var(--accent);
+  }
+  .btn.sky { background: rgba(56,189,248,0.16); color: #7dd3fc; border-color: rgba(56,189,248,0.4); }
+  .btn.sky.active { background: var(--accent-2); color: #07131d; border-color: var(--accent-2); }
+
+  /* Prompt drawer */
+  .prompt-box {
+    margin-top: 16px;
+    background: #0d1017;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .prompt-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px;
+  }
+  .prompt-head span { font-size: 11.5px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; }
+  .prompt-text {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+    font-size: 12px; line-height: 1.55; color: #cbd5e1; white-space: pre-wrap;
+  }
+
+  /* ==================== T1 AUDIO SPECTROGRAM ==================== */
+  .t1-controls {
+    display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+    padding: 14px 16px; border-bottom: 1px solid var(--border); background: #0d111a;
+  }
+  .t1-stage {
+    padding: 18px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  }
+  @media (max-width: 900px) { .t1-stage { grid-template-columns: 1fr; } }
+  .spec-wrap {
+    position: relative; background: #000; border-radius: 10px; overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .spec-label {
+    position: absolute; top: 10px; left: 10px; z-index: 4;
+    background: rgba(9,11,16,0.82); border: 1px solid rgba(255,255,255,0.14);
+    padding: 4px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 600;
+  }
+  .spec-wrap img { display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: fill; }
+  .playhead {
+    position: absolute; top: 0; bottom: 0; left: 0%; width: 2.5px;
+    background: var(--accent);
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.95);
+    pointer-events: none; z-index: 5;
+  }
+  .t1-playerbar {
+    padding: 12px 18px 16px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    border-top: 1px solid var(--border); background: #0d111a;
+  }
+  .t1-transcript {
+    font-size: 15px; font-weight: 650; letter-spacing: -0.01em; color: var(--text);
+  }
+  .t1-transcript del { color: var(--danger); opacity: 0.75; margin: 0 3px; }
+  .t1-transcript em { color: var(--accent); font-style: normal; }
+
+  /* ==================== T2 SPHERE 360 ==================== */
+  .sphere-shell {
+    position: relative; width: 100%; height: 68vh; min-height: 520px;
+    background: #04060a; border-radius: 14px; overflow: hidden;
+    border: 1px solid var(--border); cursor: grab; user-select: none; touch-action: none;
+  }
+  .sphere-shell:active { cursor: grabbing; }
+  .sphere-hud-tl {
+    position: absolute; top: 16px; left: 16px; z-index: 10;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .hud-pill {
+    background: rgba(10, 13, 20, 0.78); backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.14);
+    padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 650;
+    color: var(--text); display: inline-flex; align-items: center; gap: 8px;
+  }
+  .hud-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-3); box-shadow: 0 0 8px var(--accent-3); }
+  .sphere-hud-tr {
+    position: absolute; top: 16px; right: 16px; z-index: 10;
+    font-family: ui-monospace, Menlo, monospace; font-size: 11.5px;
+  }
+  .sphere-hud-bottom {
+    position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 10;
+    display: flex; align-items: center; gap: 6px; padding: 6px;
+    background: rgba(10, 13, 20, 0.84); backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.15); border-radius: 999px; flex-wrap: wrap;
+  }
+  .sphere-hud-bottom button {
+    background: transparent; color: #cbd5e1; border: none;
+    padding: 7px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s ease;
+  }
+  .sphere-hud-bottom button:hover { color: #fff; background: rgba(255,255,255,0.08); }
+  .sphere-hud-bottom button.active { background: var(--text); color: #090b10; }
+  .split-divider {
+    position: absolute; top: 0; bottom: 0; left: 50%; width: 2px;
+    background: rgba(255,255,255,0.85); z-index: 8; pointer-events: none; display: none;
+  }
+  .split-handle {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 34px; height: 34px; border-radius: 50%;
+    background: rgba(9,11,16,0.88); border: 2px solid #fff;
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; pointer-events: auto; cursor: ew-resize;
+  }
+  .split-right-picker {
+    position: absolute; top: 60px; right: 16px; z-index: 10; display: none; gap: 5px;
+    background: rgba(10,13,20,0.82); padding: 5px 8px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.14); font-size: 11.5px; align-items: center;
+  }
+  .split-right-picker button {
+    border: none; background: transparent; color: var(--muted); padding: 4px 9px;
+    border-radius: 999px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+  .split-right-picker button.active { background: var(--accent-2); color: #07131d; }
+
+  /* ==================== T3 MULTIPLANE CAMERA ==================== */
+  .mp-layout {
+    display: grid; grid-template-columns: 1fr 310px; gap: 16px;
+  }
+  @media (max-width: 1050px) { .mp-layout { grid-template-columns: 1fr; } }
+  .mp-split {
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .mp-viewport {
+    position: relative; width: 100%; aspect-ratio: 16/7.0; min-height: 230px;
+    background: #05070c; border-radius: 12px; overflow: hidden; border: 1px solid var(--border);
+  }
+  .mp-tag {
+    position: absolute; top: 10px; left: 12px; z-index: 6;
+    background: rgba(9,11,16,0.82); border: 1px solid rgba(255,255,255,0.14);
+    padding: 4px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 650;
+    color: var(--accent);
+  }
+  .mp-sidebar {
+    padding: 16px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .slider-row label {
+    display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 5px;
+  }
+  .slider-row input[type=range] { width: 100%; accent-color: var(--accent); }
+  .layer-toggle {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--panel-2); border: 1px solid var(--border);
+    padding: 8px 10px; border-radius: 8px; font-size: 12px; cursor: pointer;
+  }
+  .layer-toggle input { accent-color: var(--accent-3); }
+
+  /* ==================== T4 & T5 COMPARE WIPE ==================== */
+  .compare-toolbar {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    padding: 12px 16px; border-bottom: 1px solid var(--border); background: #0d111a;
+  }
+  .compare-stage {
+    padding: 18px; display: flex; justify-content: center; background: #080a0f;
+  }
+  .wipe-container {
+    position: relative; width: 100%; max-width: 960px; overflow: hidden;
+    border-radius: 10px; border: 1px solid var(--border); user-select: none; cursor: ew-resize; touch-action: none;
+    background: #000;
+  }
+  .wipe-container.portrait { max-width: 580px; }
+  .wipe-container img { display: block; width: 100%; height: auto; pointer-events: none; }
+  .wipe-after {
+    position: absolute; inset: 0; clip-path: inset(0 0 0 50%);
+  }
+  .wipe-bar {
+    position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: #fff;
+    box-shadow: 0 0 12px rgba(0,0,0,0.8); pointer-events: none;
+  }
+  .wipe-knob {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 38px; height: 38px; border-radius: 50%;
+    background: rgba(9,11,16,0.9); border: 2px solid #fff;
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; pointer-events: none;
+  }
+  .wipe-badge {
+    position: absolute; top: 12px; z-index: 4;
+    background: rgba(9,11,16,0.82); border: 1px solid rgba(255,255,255,0.16);
+    padding: 5px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 650;
+    pointer-events: none;
+  }
+  .wipe-badge.left { left: 12px; }
+  .wipe-badge.right { right: 12px; color: var(--accent); }
+
+  .triptych {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%;
+  }
+  @media (max-width: 900px) { .triptych { grid-template-columns: 1fr; } }
+  .triptych figure {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+  }
+  .triptych img { width: 100%; display: block; }
+  .triptych figcaption { padding: 8px 12px; font-size: 12px; color: var(--muted); font-weight: 600; }
+
+  .sbs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; max-width: 1100px; }
+  @media (max-width: 800px) { .sbs-grid { grid-template-columns: 1fr; } }
+  .sbs-grid figure { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .sbs-grid img { width: 100%; display: block; }
+  .sbs-grid figcaption { padding: 8px 12px; font-size: 12px; color: var(--muted); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="badge">Nano Banana 3</span>
+    <div>
+      <h1>5 Hidden Capabilities — Interactive Test Lab</h1>
+      <div class="sub">22 live NB3 API calls · Total settled cost: $0.88 · All original scenes &amp; copyable prompts</div>
+    </div>
+  </div>
+  <nav class="tabs" id="mainTabs">
+    <button class="active" data-tab="t1">T1 · Spectrogram Audio Edit</button>
+    <button data-tab="t2">T2 · Sphere 360° + CV</button>
+    <button data-tab="t3">T3 · Multiplane RGBA Rig</button>
+    <button data-tab="t4">T4 · Knolling + Ghost Shadow</button>
+    <button data-tab="t5">T5 · Visual-Prompt Relight</button>
+    <button id="shareLinkBtn" style="background:rgba(56,189,248,0.14);color:#7dd3fc;border-color:rgba(56,189,248,0.4)" title="Copy direct link to current tab">🔗 Share</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ==================== PANEL T1 ==================== -->
+  <section class="panel active" id="panel-t1">
+    <div class="section-head">
+      <div>
+        <h2>T1 · Zero-Shot Audio Editing via STFT Spectrograms</h2>
+        <p>Speech converted to a borderless grayscale STFT spectrogram, edited purely in natural language by Nano Banana 3 (an image model!), and inverted back to WAV via Griffin-Lim. Step 3 deletes the word <strong>"not"</strong> to flip the sentence's meaning.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="t1-controls" id="t1Steps">
+        <button class="btn active" data-step="0">00 · Noisy Input</button>
+        <button class="btn" data-step="1">01 · NB3 Denoised</button>
+        <button class="btn" data-step="2">02 · NB3 +4 Rising Chimes</button>
+        <button class="btn" data-step="3">03 · NB3 Box-Delete "not"</button>
+        <span style="flex:1"></span>
+        <button class="btn primary" id="t1PlayBtn">▶ Play Current Step</button>
+        <button class="btn sky" id="t1SeqBtn">▶▶ Play All 4 Steps in Sequence</button>
+      </div>
+
+      <div class="t1-stage">
+        <div class="spec-wrap">
+          <span class="spec-label" id="t1BeforeLbl">Input Spectrogram</span>
+          <img id="t1BeforeImg" src="./assets/t1_01_noisy.webp" alt="Before spectrogram" />
+          <div class="playhead" id="t1HeadL"></div>
+        </div>
+        <div class="spec-wrap">
+          <span class="spec-label" id="t1AfterLbl" style="color:var(--accent)">Active Playback Spectrogram</span>
+          <img id="t1AfterImg" src="./assets/t1_01_noisy.webp" alt="After spectrogram" />
+          <div class="playhead" id="t1HeadR"></div>
+        </div>
+      </div>
+
+      <div class="t1-playerbar">
+        <audio id="t1Audio" controls style="height:34px; width:280px"></audio>
+        <div class="t1-transcript" id="t1Transcript">"Nano Banana three is not an audio editor." <em>(+ broadband white noise)</em></div>
+      </div>
+    </div>
+
+    <div class="prompt-box">
+      <div class="prompt-head">
+        <span id="t1PromptTitle">Active Step Prompt</span>
+        <button class="btn" onclick="copyText('t1PromptText', this)">Copy Prompt</button>
+      </div>
+      <div class="prompt-text" id="t1PromptText"></div>
+    </div>
+  </section>
+
+  <!-- ==================== PANEL T2 ==================== -->
+  <section class="panel" id="panel-t2">
+    <div class="section-head">
+      <div>
+        <h2>T2 · Sphere 360° + Zero-Shot Multi-Channel CV (Depth · Normals · Segments)</h2>
+        <p>Drag to look 360°, scroll to zoom FOV. Both 2K 360° equirectangular worlds AND all three computer-vision channels (Depth, Surface Normals, Panoptic Segmentation) were generated 100% zero-shot by Nano Banana 3—no DepthAnything, no SAM.</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap">
+        <button class="btn active" id="btnSceneOcean">Ocean Glass Tunnel</button>
+        <button class="btn" id="btnSceneObs">Victorian Observatory</button>
+        <button class="btn sky active" id="btnAutoOrbit">Auto-Orbit: ON</button>
+      </div>
+    </div>
+
+    <div class="sphere-shell" id="sphereContainer">
+      <div class="sphere-hud-tl">
+        <div class="hud-pill"><span class="hud-dot"></span>Sphere 360° | Gemini Nano Banana 3</div>
+      </div>
+      <div class="sphere-hud-tr hud-pill" id="sphereHud">360° EXPLORATION | YAW 0° | PITCH 0° | FOV 78°</div>
+
+      <div class="split-right-picker" id="splitPicker">
+        <span style="color:var(--muted); padding:0 4px">Right Channel:</span>
+        <button data-ch="normals" class="active">Normals</button>
+        <button data-ch="depth">Depth</button>
+        <button data-ch="segments">Segments</button>
+      </div>
+
+      <div class="split-divider" id="splitDivider">
+        <div class="split-handle" id="splitHandle">⇄</div>
+      </div>
+
+      <div class="sphere-hud-bottom" id="sphereModeBar">
+        <button class="active" data-mode="world">World</button>
+        <button data-mode="split">Split</button>
+        <button data-mode="depth">Depth</button>
+        <button data-mode="normals">Normals</button>
+        <button data-mode="segments">Segments</button>
+      </div>
+    </div>
+
+    <div class="prompt-box">
+      <div class="prompt-head">
+        <span id="t2PromptTitle">Exact Prompt (World 2K Equirectangular + Zero-Shot CV Channels)</span>
+        <button class="btn" onclick="copyText('t2PromptText', this)">Copy Prompt</button>
+      </div>
+      <div class="prompt-text" id="t2PromptText"></div>
+    </div>
+  </section>
+
+  <!-- ==================== PANEL T3 ==================== -->
+  <section class="panel" id="panel-t3">
+    <div class="section-head">
+      <div>
+        <h2>T3 · Native Transparent RGBA Layers → Disney Multiplane Camera</h2>
+        <p>Inspired by Disney's vertical multiplane camera: 1 sky backdrop + 3 native <code>--background transparent</code> true-RGBA PNGs generated directly by Nano Banana 3, stacked on the Z-axis. Top = live 3D rig + yellow camera frustum; Bottom = composited parallax camera output.</p>
+      </div>
+    </div>
+
+    <div class="mp-layout">
+      <div class="mp-split">
+        <div class="mp-viewport" id="mpTop" style="touch-action:none">
+          <span class="mp-tag">TOP · 3D Z-Axis Multiplane Rig &amp; Frustum (Drag to orbit debug view)</span>
+        </div>
+        <div class="mp-viewport" id="mpBottom">
+          <span class="mp-tag" style="color:var(--accent-3)">BOTTOM · Virtual Multiplane Camera Composited Parallax Render</span>
+        </div>
+      </div>
+
+      <div class="card mp-sidebar">
+        <div style="display:flex; gap:8px;">
+          <button class="btn primary" id="mpPlayBtn" style="flex:1; justify-content:center">⏸ Pause Push-In</button>
+          <button class="btn" id="mpResetBtn">Reset</button>
+        </div>
+
+        <div class="slider-row">
+          <label><span>Camera Push-In Progress</span><strong id="mpProgVal">0%</strong></label>
+          <input type="range" id="mpProg" min="0" max="100" value="0" step="0.5" />
+        </div>
+
+        <div class="slider-row">
+          <label><span>Z-Axis Layer Spacing</span><strong id="mpSpaceVal">2.2</strong></label>
+          <input type="range" id="mpSpace" min="0.8" max="3.8" value="2.2" step="0.1" />
+        </div>
+
+        <div class="slider-row">
+          <label><span>Horizontal Parallax Pan</span><strong id="mpPanVal">Auto</strong></label>
+          <input type="range" id="mpPan" min="-1.0" max="1.0" value="0" step="0.02" />
+        </div>
+
+        <div style="font-size:11.5px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; margin-top:4px">
+          Native NB3 RGBA Layers
+        </div>
+        <label class="layer-toggle"><span>L0 · Aurora Sky (Opaque)</span><input type="checkbox" checked data-layer="0" /></label>
+        <label class="layer-toggle"><span>L1 · Viaduct Train (63.8% α)</span><input type="checkbox" checked data-layer="1" /></label>
+        <label class="layer-toggle"><span>L2 · Snowy Pines &amp; Cabin (60.8% α)</span><input type="checkbox" checked data-layer="2" /></label>
+        <label class="layer-toggle"><span>L3 · Traveler Foreground (67.8% α)</span><input type="checkbox" checked data-layer="3" /></label>
+      </div>
+    </div>
+
+    <div class="prompt-box">
+      <div class="prompt-head">
+        <span>Exact Layer Prompts (NB3 t2i --background transparent)</span>
+        <button class="btn" onclick="copyText('t3PromptText', this)">Copy Prompts</button>
+      </div>
+      <div class="prompt-text" id="t3PromptText"></div>
+    </div>
+  </section>
+
+  <!-- ==================== PANEL T4 ==================== -->
+  <section class="panel" id="panel-t4">
+    <div class="section-head">
+      <div>
+        <h2>T4 · Zero-Shot Physical Disassembly &amp; Ghost-Shadow Outfit Knolling</h2>
+        <p>No ComfyUI pipeline, no segmentation masks—just one image + natural language. NB3 identifies every hidden mechanical component inside a vintage film camera, or strips an entire cyclist outfit onto the floor while preserving the eerie standing shadow on the concrete wall.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="compare-toolbar">
+        <div style="display:flex; gap:8px; flex-wrap:wrap">
+          <button class="btn active" id="t4BtnA">T4-A · 1960s Brass Camera Disassembly</button>
+          <button class="btn" id="t4BtnB">T4-B · Urban Cyclist Knolling + Wall Shadow</button>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn sky active" id="t4ModeWipe">Interactive Wipe Slider</button>
+          <button class="btn sky" id="t4ModeSbs">Side-by-Side</button>
+        </div>
+      </div>
+
+      <div class="compare-stage">
+        <div class="wipe-container" id="t4Wipe">
+          <img id="t4Before" src="./assets/t4a_before.webp" alt="Before" />
+          <div class="wipe-after" id="t4AfterWrap">
+            <img id="t4After" src="./assets/t4a_after.webp" alt="After" />
+          </div>
+          <span class="wipe-badge left">BEFORE · Original</span>
+          <span class="wipe-badge right">AFTER · NB3 Zero-Shot Knolling</span>
+          <div class="wipe-bar" id="t4Bar"><div class="wipe-knob">⇄</div></div>
+        </div>
+
+        <div class="sbs-grid" id="t4Sbs" style="display:none">
+          <figure>
+            <img id="t4SbsBefore" src="./assets/t4a_before.webp" alt="Before" />
+            <figcaption>BEFORE · Original Scene</figcaption>
+          </figure>
+          <figure>
+            <img id="t4SbsAfter" src="./assets/t4a_after.webp" alt="After" />
+            <figcaption>AFTER · NB3 Zero-Shot Disassembly / Knolling</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+
+    <div class="prompt-box">
+      <div class="prompt-head">
+        <span id="t4PromptTitle">Exact Prompt — T4-A Camera Mechanical Knolling</span>
+        <button class="btn" onclick="copyText('t4PromptText', this)">Copy Prompt</button>
+      </div>
+      <div class="prompt-text" id="t4PromptText"></div>
+    </div>
+  </section>
+
+  <!-- ==================== PANEL T5 ==================== -->
+  <section class="panel" id="panel-t5">
+    <div class="section-head">
+      <div>
+        <h2>T5 · Visual Prompting Object Move + Physical Caustics Relighting</h2>
+        <p>Replicating GUI layer-move purely via API: draw a red dashed box + curved arrow directly onto the photo and hand it to NB3. It erases the red markup, inpaints the Carrara marble &amp; window frame, moves the ribbed iced coffee glass, and physically recalculates golden-hour amber caustics &amp; shadow at the new spot.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="compare-toolbar">
+        <div style="display:flex; gap:8px; flex-wrap:wrap">
+          <button class="btn sky active" id="t5ModeTri">3-Step Pipeline View</button>
+          <button class="btn sky" id="t5ModeWipe">Before / After Wipe Slider</button>
+        </div>
+        <span style="font-size:12px; color:var(--muted)">Watch the translucent amber light caustics shift to the right side of the marble!</span>
+      </div>
+
+      <div class="compare-stage">
+        <div class="triptych" id="t5Tri">
+          <figure>
+            <img src="./assets/t5_01_orig.webp" alt="Original" />
+            <figcaption>01 · Original Photo (Glass on Left)</figcaption>
+          </figure>
+          <figure>
+            <img src="./assets/t5_02_annot.webp" alt="Visual Prompt" />
+            <figcaption>02 · Drawn Red Box &amp; Arrow Visual Prompt</figcaption>
+          </figure>
+          <figure>
+            <img src="./assets/t5_03_moved.webp" alt="NB3 Moved" />
+            <figcaption>03 · NB3 Output (Moved + Caustics &amp; Shadow Recalculated)</figcaption>
+          </figure>
+        </div>
+
+        <div class="wipe-container" id="t5Wipe" style="display:none">
+          <img src="./assets/t5_01_orig.webp" alt="Before" />
+          <div class="wipe-after" id="t5AfterWrap">
+            <img src="./assets/t5_03_moved.webp" alt="After" />
+          </div>
+          <span class="wipe-badge left">01 · Original (Left)</span>
+          <span class="wipe-badge right">03 · NB3 Visual-Prompt Move (Right)</span>
+          <div class="wipe-bar" id="t5Bar"><div class="wipe-knob">⇄</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="prompt-box">
+      <div class="prompt-head">
+        <span>Exact Prompt — Visual Prompting Object Relocation + Optical Caustics</span>
+        <button class="btn" onclick="copyText('t5PromptText', this)">Copy Prompt</button>
+      </div>
+      <div class="prompt-text" id="t5PromptText"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+// ==================== UTILITIES ====================
+function copyText(id, btn) {
+  const txt = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(txt).then(() => {
+    const old = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => btn.textContent = old, 1400);
+  });
+}
+
+// Tab switching
+const tabBtns = document.querySelectorAll('#mainTabs button');
+const panels = document.querySelectorAll('.panel');
+let sphereInit = false, mpInit = false;
+
+function activateTab(target, pushHash=true) {
+  tabBtns.forEach(b => { if (b.dataset.tab) b.classList.toggle('active', b.dataset.tab === target); });
+  panels.forEach(p => p.classList.toggle('active', p.id === 'panel-' + target));
+  if (pushHash && history.replaceState) history.replaceState(null, '', '#' + target);
+  if (target === 't2' && !sphereInit) { initSphere360(); sphereInit = true; }
+  if (target === 't2' && window.resizeSphere) window.resizeSphere();
+  if (target === 't3' && !mpInit) { initMultiplane(); mpInit = true; }
+  if (target === 't3' && window.resizeMultiplane) window.resizeMultiplane();
+}
+
+tabBtns.forEach(btn => {
+  if (!btn.dataset.tab) return;
+  btn.addEventListener('click', () => activateTab(btn.dataset.tab, true));
+});
+
+document.getElementById('shareLinkBtn').addEventListener('click', (e) => {
+  navigator.clipboard.writeText(window.location.href).then(() => {
+    e.target.textContent = '✓ Link Copied';
+    setTimeout(() => e.target.textContent = '🔗 Share', 1600);
+  });
+});
+
+window.addEventListener('hashchange', () => {
+  const h = location.hash.replace('#', '');
+  if (['t1','t2','t3','t4','t5'].includes(h)) activateTab(h, false);
+});
+(() => {
+  const h = location.hash.replace('#', '');
+  if (['t1','t2','t3','t4','t5'].includes(h)) activateTab(h, false);
+})();
+
+// ==================== T1 AUDIO SPECTROGRAM ====================
+const T1_DATA = [
+  {
+    beforeLbl: "Original Clean Reference",
+    beforeImg: "./assets/t1_00_clean.webp",
+    afterLbl: "00 · Noisy Input (Speech + White Noise)",
+    afterImg: "./assets/t1_01_noisy.webp",
+    audio: "./assets/t1_01_noisy_input.wav",
+    transcript: '"Nano Banana three is not an audio editor." <em>(contaminated with heavy broadband white noise)</em>',
+    promptTitle: "Step 00 · Input Setup (Python librosa STFT -> Borderless Grayscale PNG)",
+    prompt: "Audio: 'Nano Banana three is, not, an audio editor.' (22.05kHz mono + Gaussian broadband white noise)\nSTFT: n_fft=1024, hop_length=256, linear log-magnitude [-80, 0] dB -> flipped grayscale 16:9 PNG."
+  },
+  {
+    beforeLbl: "Before · Noisy Input Spectrogram",
+    beforeImg: "./assets/t1_01_noisy.webp",
+    afterLbl: "01 · NB3 i2i Denoised Output",
+    afterImg: "./assets/t1_02_denoised.webp",
+    audio: "./assets/t1_02_nb3_denoised.wav",
+    transcript: '"Nano Banana three is not an audio editor." <em>(white noise completely stripped)</em>',
+    promptTitle: "Step 01 · Exact NB3 i2i Prompt (Zero-Shot Denoising)",
+    prompt: "This is a borderless grayscale audio STFT spectrogram of human speech contaminated with uniform speckled broadband white noise across the entire image. Remove all background white noise static so the empty background becomes pure solid black (#000000), while preserving every single vertical speech formant and bright horizontal vocal harmonic band in their exact original pixel positions and brightness. Do not add any axes, labels, borders, or text. Keep exact image dimensions and grayscale spectrogram style."
+  },
+  {
+    beforeLbl: "Before · NB3 Denoised Spectrogram",
+    beforeImg: "./assets/t1_02_denoised.webp",
+    afterLbl: "02 · NB3 i2i +4 Rising Harmonic Chimes",
+    afterImg: "./assets/t1_03_chimes.webp",
+    audio: "./assets/t1_03_nb3_chimes.wav",
+    transcript: '"Nano Banana three is not an audio editor." <em>+ 4 rising harmonic synth bell chimes painted in pixels</em>',
+    promptTitle: "Step 02 · Exact NB3 i2i Prompt (Paint Musical Chimes into Upper Frequencies)",
+    prompt: "This is a borderless grayscale audio STFT spectrogram of human speech on a pure black background. Keep all existing speech formant and harmonic bands in the lower half completely unchanged in their exact original pixel positions. In the upper empty black frequency region (top 40 percent of the image), paint four crisp, evenly spaced, rising harmonic bell chime tones across the timeline—each consisting of a sharp bright vertical onset pulse followed by a clean thin horizontal decaying fundamental frequency line and one fainter parallel harmonic overtone line above it, stepping upward in pitch from left to right. Pure grayscale spectrogram style on solid black background (#000000), no axes, no labels, no text."
+  },
+  {
+    beforeLbl: "Before · Magenta Box Targeting 'not'",
+    beforeImg: "./assets/t1_03b_box_not.webp",
+    afterLbl: "03 · NB3 i2i Word 'not' Deleted (-60 dB)",
+    afterImg: "./assets/t1_04_deleted_not.webp",
+    audio: "./assets/t1_04_nb3_deleted_not.wav",
+    transcript: '"Nano Banana three is <del>not</del> an audio editor." <em>→ meaning flipped purely by image editing!</em>',
+    promptTitle: "Step 03 · Exact NB3 i2i Prompt (Box-Delete Word 'not')",
+    prompt: "This is a borderless grayscale audio STFT spectrogram of human speech on a pure black background, with a bright magenta rectangular box highlighting one single spoken word in the center. Completely remove the magenta box AND completely delete all speech spectrogram energy inside the magenta box, then shift the right-hand speech section slightly leftward to close the extra gap and naturally stitch the dark silence between the remaining words so the speech flows seamlessly. Keep the speech segments before and after the deleted word crisp and intact. Pure grayscale spectrogram on solid black background (#000000), no magenta lines, no borders, no axes, no text."
+  }
+];
+
+let t1Step = 0, t1SeqRunning = false;
+const t1Audio = document.getElementById('t1Audio');
+const t1HeadL = document.getElementById('t1HeadL');
+const t1HeadR = document.getElementById('t1HeadR');
+
+function selectT1(idx, autoplay=false) {
+  t1Step = idx;
+  const d = T1_DATA[idx];
+  document.querySelectorAll('#t1Steps button[data-step]').forEach(b => b.classList.toggle('active', Number(b.dataset.step) === idx));
+  document.getElementById('t1BeforeLbl').textContent = d.beforeLbl;
+  document.getElementById('t1BeforeImg').src = d.beforeImg;
+  document.getElementById('t1AfterLbl').textContent = d.afterLbl;
+  document.getElementById('t1AfterImg').src = d.afterImg;
+  document.getElementById('t1Transcript').innerHTML = d.transcript;
+  document.getElementById('t1PromptTitle').textContent = d.promptTitle;
+  document.getElementById('t1PromptText').textContent = d.prompt;
+  t1Audio.src = d.audio;
+  t1HeadL.style.left = "0%"; t1HeadR.style.left = "0%";
+  if (autoplay) { t1Audio.play().catch(()=>{}); }
+}
+document.querySelectorAll('#t1Steps button[data-step]').forEach(b => {
+  b.addEventListener('click', () => { t1SeqRunning = false; selectT1(Number(b.dataset.step), true); });
+});
+document.getElementById('t1PlayBtn').addEventListener('click', () => {
+  t1SeqRunning = false;
+  t1Audio.currentTime = 0; t1Audio.play().catch(()=>{});
+});
+document.getElementById('t1SeqBtn').addEventListener('click', () => {
+  t1SeqRunning = true; selectT1(0, true);
+});
+t1Audio.addEventListener('ended', () => {
+  if (t1SeqRunning && t1Step < T1_DATA.length - 1) {
+    setTimeout(() => { if (t1SeqRunning) selectT1(t1Step + 1, true); }, 550);
+  } else { t1SeqRunning = false; }
+});
+(function animatePlayhead() {
+  if (!t1Audio.paused && t1Audio.duration > 0) {
+    const pct = (t1Audio.currentTime / t1Audio.duration) * 100;
+    t1HeadL.style.left = pct + '%';
+    t1HeadR.style.left = pct + '%';
+  }
+  requestAnimationFrame(animatePlayhead);
+})();
+selectT1(1, false);
+
+// ==================== T2 SPHERE 360 ====================
+const T2_SCENES = {
+  ocean: {
+    name: "Ocean Glass Tunnel",
+    world: "./assets/t2_ocean_world.webp",
+    depth: "./assets/t2_ocean_depth.webp",
+    normals: "./assets/t2_ocean_normals.webp",
+    segments: "./assets/t2_ocean_segments.webp",
+    prompt: `[World 2K t2i] Seamless 360-degree equirectangular panorama photograph from the exact center of an architectural curved glass underwater ocean tunnel beneath a sunlit tropical coral reef. Brilliant turquoise sunlight beams pierce down through crystal clear blue water, casting shimmering caustics across the curved acrylic dome and polished dark slate walkway. A graceful giant manta ray glides overhead, schools of golden reef fish dart around vibrant coral formations, bioluminescent translucent jellyfish drift in the deeper right side, and subtle floor strip lights guide the tunnel ahead and behind. Full 360 horizontal spherical projection where left and right edges wrap seamlessly, ultra-crisp underwater clarity, realistic refraction, no people, no text.\n\n[Depth / Normals / Segments i2i] Zero-shot monocular depth map / RGB tangent-space surface normal map / panoptic semantic segmentation mask of the exact input 360-degree equirectangular panorama, maintaining exact pixel-for-pixel geometric alignment.`
+  },
+  obs: {
+    name: "Victorian Observatory",
+    world: "./assets/t2_obs_world.webp",
+    depth: "./assets/t2_obs_depth.webp",
+    normals: "./assets/t2_obs_normals.webp",
+    segments: "./assets/t2_obs_segments.webp",
+    prompt: `[World 2K t2i] Seamless 360-degree equirectangular panorama photograph from the exact center of a grand Victorian brass astronomical observatory dome at midnight. A giant polished brass refractor telescope angles upward through an open curved glass dome revealing the glowing Milky Way and deep indigo starry sky. Circular mahogany gallery balconies wrap 360 degrees around the room with antique star charts, glowing brass armillary spheres, warm amber banker lamps on carved oak desks, marble zodiac floor tiles, and spiral iron staircases. Full 360 horizontal spherical projection where the left and right edges wrap seamlessly, rich architectural depth, crisp photometric lighting, no people, no text, no watermark.\n\n[Depth / Normals / Segments i2i] Zero-shot monocular depth map / RGB tangent-space surface normal map / panoptic semantic segmentation mask of the exact input 360-degree equirectangular panorama, maintaining exact pixel-for-pixel geometric alignment.`
+  }
+};
+
+function initSphere360() {
+  const container = document.getElementById('sphereContainer');
+  const hud = document.getElementById('sphereHud');
+  const splitDiv = document.getElementById('splitDivider');
+  const splitHandle = document.getElementById('splitHandle');
+  const splitPicker = document.getElementById('splitPicker');
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(78, container.clientWidth / container.clientHeight, 0.1, 100);
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(container.clientWidth, container.clientHeight);
+  container.prepend(renderer.domElement);
+
+  const loader = new THREE.TextureLoader();
+  const texCache = {};
+  function getTex(url) {
+    if (!texCache[url]) {
+      const t = loader.load(url);
+      t.minFilter = THREE.LinearFilter;
+      t.wrapS = THREE.RepeatWrapping;
+      texCache[url] = t;
+    }
+    return texCache[url];
+  }
+
+  let currentSceneKey = 'ocean';
+  let currentMode = 'world';
+  let splitRightCh = 'normals';
+  let splitX = 0.5;
+  let autoOrbit = true;
+
+  const uniforms = {
+    texA: { value: getTex(T2_SCENES.ocean.world) },
+    texB: { value: getTex(T2_SCENES.ocean.normals) },
+    useSplit: { value: 0.0 },
+    splitX: { value: 0.5 },
+    resX: { value: container.clientWidth * renderer.getPixelRatio() }
+  };
+
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    uniforms,
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D texA;
+      uniform sampler2D texB;
+      uniform float useSplit;
+      uniform float splitX;
+      uniform float resX;
+      varying vec2 vUv;
+      void main() {
+        // Flip U horizontally inside sphere so image is un-mirrored
+        vec2 uv = vec2(1.0 - vUv.x, vUv.y);
+        vec4 colA = texture2D(texA, uv);
+        if (useSplit < 0.5) {
+          gl_FragColor = colA;
+        } else {
+          float sx = gl_FragCoord.x / resX;
+          gl_FragColor = (sx < splitX) ? colA : texture2D(texB, uv);
+        }
+      }
+    `
+  });
+
+  const geo = new THREE.SphereGeometry(50, 72, 48);
+  const mesh = new THREE.Mesh(geo, mat);
+  scene.add(mesh);
+
+  function applyTextures() {
+    const s = T2_SCENES[currentSceneKey];
+    document.getElementById('t2PromptText').textContent = s.prompt;
+    if (currentMode === 'split') {
+      uniforms.texA.value = getTex(s.world);
+      uniforms.texB.value = getTex(s[splitRightCh]);
+      uniforms.useSplit.value = 1.0;
+      splitDiv.style.display = 'block';
+      splitPicker.style.display = 'flex';
+    } else {
+      uniforms.texA.value = getTex(s[currentMode]);
+      uniforms.useSplit.value = 0.0;
+      splitDiv.style.display = 'none';
+      splitPicker.style.display = 'none';
+    }
+  }
+
+  document.getElementById('btnSceneOcean').onclick = () => {
+    currentSceneKey = 'ocean';
+    document.getElementById('btnSceneOcean').classList.add('active');
+    document.getElementById('btnSceneObs').classList.remove('active');
+    applyTextures();
+  };
+  document.getElementById('btnSceneObs').onclick = () => {
+    currentSceneKey = 'obs';
+    document.getElementById('btnSceneObs').classList.add('active');
+    document.getElementById('btnSceneOcean').classList.remove('active');
+    applyTextures();
+  };
+  document.getElementById('btnAutoOrbit').onclick = (e) => {
+    autoOrbit = !autoOrbit;
+    e.target.textContent = autoOrbit ? 'Auto-Orbit: ON' : 'Auto-Orbit: OFF';
+    e.target.classList.toggle('active', autoOrbit);
+  };
+  document.querySelectorAll('#sphereModeBar button').forEach(b => {
+    b.onclick = () => {
+      currentMode = b.dataset.mode;
+      document.querySelectorAll('#sphereModeBar button').forEach(x => x.classList.toggle('active', x === b));
+      applyTextures();
+    };
+  });
+  document.querySelectorAll('#splitPicker button').forEach(b => {
+    b.onclick = () => {
+      splitRightCh = b.dataset.ch;
+      document.querySelectorAll('#splitPicker button').forEach(x => x.classList.toggle('active', x === b));
+      applyTextures();
+    };
+  });
+
+  // Dragging sphere vs dragging split divider
+  let lon = 180, lat = 0, fov = 78;
+  let dragging = false, draggingSplit = false, sx = 0, sy = 0, sLon = 0, sLat = 0;
+
+  splitHandle.addEventListener('pointerdown', (e) => {
+    e.stopPropagation(); draggingSplit = true;
+  });
+  container.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button') || e.target === splitHandle) return;
+    dragging = true; sx = e.clientX; sy = e.clientY; sLon = lon; sLat = lat;
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (draggingSplit) {
+      const rect = container.getBoundingClientRect();
+      splitX = Math.max(0.05, Math.min(0.95, (e.clientX - rect.left) / rect.width));
+      uniforms.splitX.value = splitX;
+      splitDiv.style.left = (splitX * 100) + '%';
+    } else if (dragging) {
+      lon = (sx - e.clientX) * 0.18 + sLon;
+      lat = Math.max(-75, Math.min(75, (e.clientY - sy) * 0.16 + sLat));
+    }
+  });
+  window.addEventListener('pointerup', () => { dragging = false; draggingSplit = false; });
+  container.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    fov = Math.max(42, Math.min(105, fov + e.deltaY * 0.04));
+    camera.fov = fov; camera.updateProjectionMatrix();
+  }, { passive: false });
+
+  window.resizeSphere = () => {
+    if (!container.clientWidth) return;
+    camera.aspect = container.clientWidth / container.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    uniforms.resX.value = container.clientWidth * renderer.getPixelRatio();
+  };
+  window.addEventListener('resize', window.resizeSphere);
+
+  applyTextures();
+  (function animate() {
+    requestAnimationFrame(animate);
+    if (!document.getElementById('panel-t2').classList.contains('active')) return;
+    if (autoOrbit && !dragging) lon += 0.12;
+    const phi = THREE.MathUtils.degToRad(90 - lat);
+    const theta = THREE.MathUtils.degToRad(lon);
+    camera.lookAt(
+      50 * Math.sin(phi) * Math.cos(theta),
+      50 * Math.cos(phi),
+      50 * Math.sin(phi) * Math.sin(theta)
+    );
+    const yawDisp = ((Math.round(lon) % 360) + 360) % 360;
+    hud.textContent = `360° EXPLORATION | YAW ${yawDisp}° | PITCH ${Math.round(lat)}° | FOV ${Math.round(fov)}°`;
+    renderer.render(scene, camera);
+  })();
+}
+
+// ==================== T3 MULTIPLANE CAMERA ====================
+document.getElementById('t3PromptText').textContent =
+`[L0 Aurora Sky · opaque] Hand-painted gouache and watercolor storybook background illustration of a vast Nordic winter night sky glowing with sweeping emerald green and teal aurora borealis ribbons over distant jagged snow-capped mountain peaks and starry twilight horizon.
+[L1 Viaduct Train · --background transparent] Hand-painted gouache and watercolor storybook midground layer isolated on a completely transparent background: a tall curved stone railway viaduct bridge spanning horizontally across the middle third of the frame with a vintage dark-blue steam locomotive and three warm golden-lit passenger carriages crossing the bridge, trailing white steam clouds.
+[L2 Pine & Cabin · --background transparent] Hand-painted gouache and watercolor storybook mid-foreground layer isolated on a completely transparent background: snow-laden Nordic spruce pine trees clustered on the left and right edges framing an open central valley view, with a cozy red-painted wooden mountain cabin on the lower-right rocky ledge glowing with warm amber window light (#FFB703).
+[L3 Foreground Frame · --background transparent] Hand-painted gouache and watercolor storybook foreground vignette layer isolated on a completely transparent background: dark silhouettes of snow-dusted pine branches and hanging icicles framing only the extreme left, right, and bottom corners, with a small red-cloaked traveler holding a glowing brass lantern on the bottom-left snowbank.`;
+
+function initMultiplane() {
+  const topEl = document.getElementById('mpTop');
+  const botEl = document.getElementById('mpBottom');
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x06080f);
+
+  // Subtle dark floor grid in 3D debug view
+  const grid = new THREE.GridHelper(28, 28, 0x26324a, 0x141b29);
+  grid.position.y = -3.8;
+  scene.add(grid);
+
+  const rTop = new THREE.WebGLRenderer({ antialias: true });
+  rTop.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  rTop.setSize(topEl.clientWidth, topEl.clientHeight);
+  topEl.appendChild(rTop.domElement);
+
+  const rBot = new THREE.WebGLRenderer({ antialias: true });
+  rBot.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  rBot.setSize(botEl.clientWidth, botEl.clientHeight);
+  botEl.appendChild(rBot.domElement);
+
+  const debugCam = new THREE.PerspectiveCamera(42, topEl.clientWidth / topEl.clientHeight, 0.1, 120);
+  const renderCam = new THREE.PerspectiveCamera(36, botEl.clientWidth / botEl.clientHeight, 0.1, 100);
+  scene.add(renderCam);
+
+  // Yellow CameraHelper frustum visible ONLY in debug view
+  const camHelper = new THREE.CameraHelper(renderCam);
+  camHelper.material.color = new THREE.Color(0xfacc15);
+  scene.add(camHelper);
+
+  // Small glowing yellow camera marker cube
+  const camMarker = new THREE.Mesh(
+    new THREE.SphereGeometry(0.18, 16, 16),
+    new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+  );
+  scene.add(camMarker);
+
+  const loader = new THREE.TextureLoader();
+  const layerSpecs = [
+    { url: "./assets/t3_l0_sky.webp", idx: 0, baseScale: 2.15, yOff: 0.0, borderColor: 0x2ec4b6, transparent: false },
+    { url: "./assets/t3_l1_train.webp", idx: 1, baseScale: 1.38, yOff: -0.22, borderColor: 0x38bdf8, transparent: true },
+    { url: "./assets/t3_l2_cabin.webp", idx: 2, baseScale: 1.02, yOff: -0.15, borderColor: 0xf59e0b, transparent: true },
+    { url: "./assets/t3_l3_fg.webp", idx: 3, baseScale: 0.74, yOff: 0.0, borderColor: 0xf43f5e, transparent: true },
+  ];
+
+  const layerGroups = [];
+  const layerBorders = [];
+  const aspect = 16 / 9;
+
+  layerSpecs.forEach((sp, i) => {
+    const tex = loader.load(sp.url);
+    tex.minFilter = THREE.LinearFilter;
+    const h = 4.2 * sp.baseScale;
+    const w = h * aspect;
+    const geo = new THREE.PlaneGeometry(w, h);
+    const mat = new THREE.MeshBasicMaterial({
+      map: tex,
+      transparent: sp.transparent,
+      alphaTest: sp.transparent ? 0.04 : 0.0,
+      side: THREE.DoubleSide
+    });
+    const plane = new THREE.Mesh(geo, mat);
+    plane.renderOrder = i;
+
+    const edges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(geo),
+      new THREE.LineBasicMaterial({ color: sp.borderColor, transparent: true, opacity: 0.85 })
+    );
+
+    const grp = new THREE.Group();
+    grp.add(plane);
+    grp.add(edges);
+    grp.position.y = sp.yOff;
+    scene.add(grp);
+    layerGroups.push(grp);
+    layerBorders.push(edges);
+  });
+
+  let playing = true, prog = 0, spacing = 2.2, manualPan = 0, userPanActive = false;
+  let dbgAz = 0.62, dbgEl = 0.34, dbgDist = 14.5;
+  let dragDbg = false, dsx = 0, dsy = 0, sAz = 0, sEl = 0;
+
+  topEl.addEventListener('pointerdown', (e) => { dragDbg = true; dsx = e.clientX; dsy = e.clientY; sAz = dbgAz; sEl = dbgEl; });
+  window.addEventListener('pointermove', (e) => {
+    if (!dragDbg) return;
+    dbgAz = sAz - (e.clientX - dsx) * 0.006;
+    dbgEl = Math.max(0.05, Math.min(1.15, sEl + (e.clientY - dsy) * 0.005));
+  });
+  window.addEventListener('pointerup', () => dragDbg = false);
+
+  const progSlider = document.getElementById('mpProg');
+  const spaceSlider = document.getElementById('mpSpace');
+  const panSlider = document.getElementById('mpPan');
+  const playBtn = document.getElementById('mpPlayBtn');
+
+  playBtn.onclick = () => {
+    playing = !playing;
+    playBtn.textContent = playing ? '⏸ Pause Push-In' : '▶ Play Push-In';
+  };
+  document.getElementById('mpResetBtn').onclick = () => {
+    prog = 0; spacing = 2.2; manualPan = 0; userPanActive = false;
+    progSlider.value = 0; spaceSlider.value = 2.2; panSlider.value = 0;
+    document.getElementById('mpPanVal').textContent = 'Auto';
+  };
+  progSlider.oninput = () => { playing = false; playBtn.textContent = '▶ Play Push-In'; prog = Number(progSlider.value) / 100; };
+  spaceSlider.oninput = () => { spacing = Number(spaceSlider.value); document.getElementById('mpSpaceVal').textContent = spacing.toFixed(1); };
+  panSlider.oninput = () => { userPanActive = true; manualPan = Number(panSlider.value); document.getElementById('mpPanVal').textContent = manualPan.toFixed(2); };
+
+  document.querySelectorAll('#panel-t3 input[data-layer]').forEach(cb => {
+    cb.onchange = () => { layerGroups[Number(cb.dataset.layer)].visible = cb.checked; };
+  });
+
+  window.resizeMultiplane = () => {
+    if (!topEl.clientWidth) return;
+    debugCam.aspect = topEl.clientWidth / topEl.clientHeight;
+    debugCam.updateProjectionMatrix();
+    rTop.setSize(topEl.clientWidth, topEl.clientHeight);
+    renderCam.aspect = botEl.clientWidth / botEl.clientHeight;
+    renderCam.updateProjectionMatrix();
+    rBot.setSize(botEl.clientWidth, botEl.clientHeight);
+  };
+  window.addEventListener('resize', window.resizeMultiplane);
+
+  let clock = 0;
+  (function animate() {
+    requestAnimationFrame(animate);
+    if (!document.getElementById('panel-t3').classList.contains('active')) return;
+    if (playing) {
+      clock += 0.008;
+      prog = 0.5 - 0.5 * Math.cos(clock); // smooth ping-pong 0 -> 1 -> 0
+      progSlider.value = (prog * 100).toFixed(1);
+    }
+    document.getElementById('mpProgVal').textContent = Math.round(prog * 100) + '%';
+
+    // Position layers along Z
+    const zPos = [-2.0 * spacing, -1.0 * spacing, 0.0, 1.0 * spacing];
+    layerGroups.forEach((g, i) => {
+      g.position.z = zPos[i];
+      // Subtle train slide on L1 for extra life
+      if (i === 1) g.position.x = (prog - 0.5) * 0.45;
+    });
+
+    // Move renderCam forward through the multiplane stack
+    const camZ = (1.0 * spacing + 3.4) - prog * (spacing * 1.18 + 1.15);
+    const panX = userPanActive ? manualPan * 1.1 : Math.sin(prog * Math.PI * 2) * 0.42;
+    const panY = Math.sin(prog * Math.PI) * 0.18;
+    renderCam.position.set(panX, panY, camZ);
+    renderCam.lookAt(panX * 0.25, panY * 0.4, -2.5 * spacing);
+    renderCam.updateMatrixWorld();
+    camMarker.position.copy(renderCam.position);
+    camHelper.update();
+
+    // Orbit debugCam
+    const targetZ = -0.3 * spacing;
+    debugCam.position.set(
+      Math.sin(dbgAz) * Math.cos(dbgEl) * dbgDist,
+      Math.sin(dbgEl) * dbgDist + 0.6,
+      targetZ + Math.cos(dbgAz) * Math.cos(dbgEl) * dbgDist
+    );
+    debugCam.lookAt(0, -0.2, targetZ);
+
+    // Top Render: show debug grid, borders, frustum
+    grid.visible = true; camHelper.visible = true; camMarker.visible = true;
+    layerBorders.forEach(b => b.visible = true);
+    rTop.render(scene, debugCam);
+
+    // Bottom Render: pure composited cinema output (hide debug helpers)
+    grid.visible = false; camHelper.visible = false; camMarker.visible = false;
+    layerBorders.forEach(b => b.visible = false);
+    rBot.render(scene, renderCam);
+  })();
+}
+
+// ==================== WIPE SLIDER HELPER ====================
+function bindWipe(containerId, afterWrapId, barId) {
+  const el = document.getElementById(containerId);
+  const after = document.getElementById(afterWrapId);
+  const bar = document.getElementById(barId);
+  let active = false;
+  function setPos(clientX) {
+    const r = el.getBoundingClientRect();
+    const p = Math.max(2, Math.min(98, ((clientX - r.left) / r.width) * 100));
+    after.style.clipPath = `inset(0 0 0 ${p}%)`;
+    bar.style.left = p + '%';
+  }
+  el.addEventListener('pointerdown', (e) => { active = true; setPos(e.clientX); });
+  window.addEventListener('pointermove', (e) => { if (active) setPos(e.clientX); });
+  window.addEventListener('pointerup', () => active = false);
+}
+bindWipe('t4Wipe', 't4AfterWrap', 't4Bar');
+bindWipe('t5Wipe', 't5AfterWrap', 't5Bar');
+
+// ==================== T4 KNOLLING ====================
+const T4_DATA = {
+  a: {
+    before: "./assets/t4a_before.webp",
+    after: "./assets/t4a_after.webp",
+    portrait: false,
+    title: "Exact Prompt — T4-A 1960s Brass Camera Disassembly (Single i2i Call)",
+    prompt: "Keep the exact same sunlit walnut wood craftsman workbench, identical late-afternoon diagonal window sunlight, wood grain, and overhead three-quarter camera angle from the input photograph. Completely disassemble the 1960s brass-and-black-leather rangefinder film camera, 50mm silver lens, leather strap, brass lens cap, and yellow 35mm film canister into a meticulously organized knolling flat-lay spread across the wooden workbench. Neatly align every identifiable sub-component in parallel rows with even spacing: the weathered brass top plate, black leatherette camera chassis, shutter dial, miniature brass gears and springs, individual multi-coated glass lens elements, silver aperture ring, brass lens cap, unbuckled black leather neck strap, opened yellow 35mm film canister with coiled brown film strip, and tiny precision brass screws. Preserve identical lighting, diagonal shadows, and authentic photographic realism. No labels or text."
+  },
+  b: {
+    before: "./assets/t4b_before.webp",
+    after: "./assets/t4b_after.webp",
+    portrait: true,
+    title: "Exact Prompt — T4-B Urban Cyclist Outfit Knolling + Preserved Wall Shadow",
+    prompt: "Keep the exact same sunlit minimalist raw concrete art gallery, tall industrial windows on the right, bicycle leaning against the left wall, and—crucially—preserve the man's exact long sharp standing silhouette shadow cast on the left concrete wall and floor from the input image. Remove the man's body completely, and lay out every single piece of clothing and gear he was wearing neatly and symmetrically on the polished concrete floor right where he stood, as an ultra-detailed flat-lay knolling arrangement: the mustard-yellow technical Gore-Tex hooded jacket laid flat with zippers and seams visible, charcoal cargo trousers neatly laid below it, the black nylon crossbody sling bag, matte-black commuter bicycle helmet, tortoiseshell sunglasses, white ribbed socks, and cream-and-forest-green trail sneakers placed neatly at the bottom. Match the exact afternoon sunlight, crisp floor shadows, and authentic 35mm photography look. No text."
+  }
+};
+function selectT4(k) {
+  const d = T4_DATA[k];
+  document.getElementById('t4BtnA').classList.toggle('active', k === 'a');
+  document.getElementById('t4BtnB').classList.toggle('active', k === 'b');
+  document.getElementById('t4Wipe').classList.toggle('portrait', d.portrait);
+  document.getElementById('t4Before').src = d.before;
+  document.getElementById('t4After').src = d.after;
+  document.getElementById('t4SbsBefore').src = d.before;
+  document.getElementById('t4SbsAfter').src = d.after;
+  document.getElementById('t4PromptTitle').textContent = d.title;
+  document.getElementById('t4PromptText').textContent = d.prompt;
+}
+document.getElementById('t4BtnA').onclick = () => selectT4('a');
+document.getElementById('t4BtnB').onclick = () => selectT4('b');
+document.getElementById('t4ModeWipe').onclick = () => {
+  document.getElementById('t4ModeWipe').classList.add('active');
+  document.getElementById('t4ModeSbs').classList.remove('active');
+  document.getElementById('t4Wipe').style.display = 'block';
+  document.getElementById('t4Sbs').style.display = 'none';
+};
+document.getElementById('t4ModeSbs').onclick = () => {
+  document.getElementById('t4ModeSbs').classList.add('active');
+  document.getElementById('t4ModeWipe').classList.remove('active');
+  document.getElementById('t4Wipe').style.display = 'none';
+  document.getElementById('t4Sbs').style.display = 'grid';
+};
+selectT4('a');
+
+// ==================== T5 VISUAL PROMPT MOVE ====================
+document.getElementById('t5PromptText').textContent =
+"Follow the red visual editing instruction drawn on this photograph: move the tall clear ribbed glass of iced americano coffee with ice cubes and lemon slice from inside the red dashed rectangle on the left side of the marble table to the exact position marked by the red oval at the tip of the red arrow on the empty right side of the marble table. Completely erase all red dashed lines, red arrows, red ovals, and red tint. Cleanly reconstruct the exposed left side of the white Carrara marble table, wooden chair back, and cream window frame where the glass used to sit, removing its old shadow and old amber light caustics. At its new position on the sunlit right side of the table, physically recalculate golden-hour sunlight refracting through the ribbed glass and iced coffee, casting authentic bright amber-gold translucent light caustics and a crisp diagonal glass shadow across the right marble surface. Keep the terracotta-linen hardcover notebook, tortoiseshell sunglasses, coastal window, sparkling blue Mediterranean sea, camera angle, and lighting completely unchanged.";
+
+document.getElementById('t5ModeTri').onclick = () => {
+  document.getElementById('t5ModeTri').classList.add('active');
+  document.getElementById('t5ModeWipe').classList.remove('active');
+  document.getElementById('t5Tri').style.display = 'grid';
+  document.getElementById('t5Wipe').style.display = 'none';
+};
+document.getElementById('t5ModeWipe').onclick = () => {
+  document.getElementById('t5ModeWipe').classList.add('active');
+  document.getElementById('t5ModeTri').classList.remove('active');
+  document.getElementById('t5Tri').style.display = 'none';
+  document.getElementById('t5Wipe').style.display = 'block';
+};
+</script>
+</body>
+</html>
