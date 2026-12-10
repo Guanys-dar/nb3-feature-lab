@@ -14,299 +14,7 @@
 <meta name="twitter:title" content="Nano Banana 3 — 6 Hidden Capabilities Interactive Lab" />
 <meta name="twitter:description" content="34 live NB3 API calls ($1.24 total). Interactive 2.5D Holo Cards, 360° Sphere, Multiplane RGBA & copyable prompts." />
 <meta name="twitter:image" content="https://guanys-dar.github.io/nb3-feature-lab/og-cover.jpg" />
-<script src="./three.min.js">
-// ==================== T6 2.5D HOLO CARDS ====================
-const HOLO_CARDS = [
-  {
-    id: 0,
-    tag: "SIR",
-    name: "Solaris Phoenix ex",
-    hp: "HP 240",
-    move: "Astral Clockwork Flare",
-    dmg: "180+",
-    desc: "Ignites golden astrolabe rings across every depth plane; ignore resistance.",
-    num: "088/088 SIR ★★★",
-    rgb: "250, 204, 21",
-    layers: [
-      "./assets/t6_c1_l0_bg.webp",
-      "./assets/t6_c1_l1_mid.webp",
-      "./assets/t6_c1_l2_hero.webp",
-      "./assets/t6_c1_l3_fg.webp"
-    ],
-    prompt: `[L0 Background · opaque 3:4] Full-bleed Japanese collectible trading card game Art Rare background illustration, vertical 3:4 portrait, lush painterly anime gouache: interior of a vast cosmic celestial observatory cathedral at midnight, sweeping deep indigo and violet nebula clouds, giant distant golden armillary arches, sparkling stardust rays. Empty center focal area.
-[L1 Midground · --background transparent] Intricate floating ring of ornate molten-gold celestial astrolabe gears and glowing turquoise starlight rune arcs suspended in the upper-middle of the frame, completely empty transparent alpha space everywhere else.
-[L2 Hero · --background transparent] Majestic mythical Astral Phoenix soaring dynamically toward the viewer in the center, wings dramatically spread wide with layered feathers of luminous molten gold (#FACC15) and crystalline turquoise starlight (#38BDF8), crisp clean silhouette, completely transparent alpha background.
-[L3 Foreground · --background transparent] Delicate floating molten-gold glowing embers, four-pointed starlight glints, and drifting golden feather tips arranged ONLY around the outer edges and corners. Over 80% center completely empty transparent alpha.`
-  },
-  {
-    id: 1,
-    tag: "AR",
-    name: "Kitsune no Ame",
-    hp: "HP 130",
-    move: "Foxfire Origami Waltz",
-    dmg: "110",
-    desc: "Weaves nine aurora tails through lantern rain; switch this spirit with your bench.",
-    num: "074/088 AR ★★",
-    rgb: "244, 114, 182",
-    layers: [
-      "./assets/t6_c2_l0_bg.webp",
-      "./assets/t6_c2_l1_mid.webp",
-      "./assets/t6_c2_l2_hero.webp",
-      "./assets/t6_c2_l3_fg.webp"
-    ],
-    prompt: `[L0 Background · opaque 3:4] Rainy twilight Kyoto spirit shrine street with soft glowing vermilion paper lanterns lining misty wooden eaves, distant silhouette of a red torii gate, wet reflective stone pavement glistening with teal and magenta neon mist.
-[L1 Midground · --background transparent] Swirling translucent cyan and electric-magenta spirit fire wisps (kitsunebi orbs) and floating glowing gold-rimmed paper origami talismans orbiting in a wide crescent around the middle of the frame.
-[L2 Hero · --background transparent] Graceful snow-white mythical nine-tailed spirit fox (Kitsune) poised dynamically mid-leap in the center, wearing a crimson silk shrine ribbon and tiny golden bell, nine lush flowing tails with glowing electric cyan and magenta aurora tips.
-[L3 Foreground · --background transparent] Glowing pink cherry blossom petals drifting across the corners, crisp diagonal silver rain droplets, and luminous bokeh orbs ONLY near the outer borders (>80% empty center).`
-  },
-  {
-    id: 2,
-    tag: "UR",
-    name: "Abyssal Leviathan ex",
-    hp: "HP 270",
-    move: "Prismatic Trench Surge",
-    dmg: "210",
-    desc: "Summons bioluminescent currents from sunken marble ruins; heal 40 damage.",
-    num: "092/088 UR ★★★",
-    rgb: "56, 189, 248",
-    layers: [
-      "./assets/t6_c3_l0_bg.webp",
-      "./assets/t6_c3_l1_mid.webp",
-      "./assets/t6_c3_l2_hero.webp",
-      "./assets/t6_c3_l3_fg.webp"
-    ],
-    prompt: `[L0 Background · opaque 3:4] Sunken Atlantean marble temple columns deep beneath crystal turquoise ocean waters, dramatic diagonal cathedral sunbeams piercing down into deep abyssal sapphire blue.
-[L1 Midground · --background transparent] Translucent bioluminescent lavender-and-aqua jellyfish drifting on the left and right sides with delicate trailing tendrils and curved streams of luminous silver bubbles framing an open center.
-[L2 Hero · --background transparent] Sleek luminous deep-sea Crystal Leviathan Dragon coiling gracefully in an S-curve toward the viewer in the center, iridescent sapphire-blue and pearl translucent scales, flowing bioluminescent aqua fins, coral-pink crystal horns.
-[L3 Foreground · --background transparent] Sparkling rising air bubbles, tiny glowing cyan plankton specks, and silhouette tips of coral branches framing ONLY the outer edges and bottom corners (>80% empty center).`
-  }
-];
-
-(function initHoloCards() {
-  const stage = document.getElementById('holoStage');
-  const rig = document.getElementById('holoRig');
-  const sceneEl = document.getElementById('holoScene');
-  const binderEl = document.getElementById('holoBinder');
-  const binderGrid = document.getElementById('binderGrid');
-  const legendEl = document.getElementById('holoLegend');
-  const layers = [
-    document.getElementById('hl0'),
-    document.getElementById('hl1'),
-    document.getElementById('hl2'),
-    document.getElementById('hl3'),
-    document.getElementById('hl4')
-  ];
-  const depthInput = document.getElementById('holoDepth');
-  const glowInput = document.getElementById('holoGlow');
-  const depthVal = document.getElementById('holoDepthVal');
-  const glowVal = document.getElementById('holoGlowVal');
-  const motionBtn = document.getElementById('holoMotionBtn');
-  const explodeBtn = document.getElementById('holoExplodeBtn');
-  const binderBtn = document.getElementById('holoBinderBtn');
-
-  let activeIdx = 0;
-  let depthScale = 1.80;
-  let glowScale = 0.35;
-  let motionOn = true;
-  let exploded = false;
-  let binderOpen = false;
-  let gyroActive = false;
-
-  let targetRx = 0, targetRy = 0, curRx = 0, curRy = 0;
-  let pointerDragging = false, px0 = 0, py0 = 0, rx0 = 0, ry0 = 0;
-  let clock = 0;
-
-  function loadCard(idx) {
-    activeIdx = idx;
-    const c = HOLO_CARDS[idx];
-    document.querySelectorAll('#holoTopBar button[data-card]').forEach(b =>
-      b.classList.toggle('active', Number(b.dataset.card) === idx)
-    );
-    layers[0].src = c.layers[0];
-    layers[1].src = c.layers[1];
-    layers[2].src = c.layers[2];
-    layers[3].src = c.layers[3];
-    document.getElementById('hcTag').textContent = c.tag;
-    document.getElementById('hcName').textContent = c.name;
-    document.getElementById('hcHp').textContent = c.hp;
-    document.getElementById('hcMove').textContent = c.move;
-    document.getElementById('hcDmg').textContent = c.dmg;
-    document.getElementById('hcDesc').textContent = c.desc;
-    document.getElementById('hcNum').textContent = c.num;
-    stage.style.setProperty('--card-rgb', c.rgb);
-    document.getElementById('t6PromptTitle').textContent = `Exact 4-Layer NB3 Prompts — ${c.name} (1 Opaque + 3 Transparent RGBA)`;
-    document.getElementById('t6PromptText').textContent = c.prompt;
-  }
-
-  // Build Binder Grid cards
-  HOLO_CARDS.forEach((c, idx) => {
-    const pocket = document.createElement('div');
-    pocket.className = 'binder-pocket';
-    pocket.innerHTML = `
-      <div class="binder-thumb">
-        <img src="${c.layers[0]}" alt="" />
-        <img src="${c.layers[1]}" alt="" />
-        <img src="${c.layers[2]}" alt="" />
-        <img src="${c.layers[3]}" alt="" />
-      </div>
-      <div class="binder-meta">
-        <span>${c.name}</span>
-        <span>${c.num.split(' ')[0]} ${c.tag}</span>
-      </div>`;
-    pocket.onclick = () => {
-      loadCard(idx);
-      setBinder(false);
-    };
-    binderGrid.appendChild(pocket);
-  });
-
-  function setBinder(open) {
-    binderOpen = open;
-    binderEl.classList.toggle('active', open);
-    sceneEl.style.display = open ? 'none' : 'flex';
-    document.getElementById('holoControls').style.display = open ? 'none' : 'flex';
-    legendEl.classList.toggle('visible', !open && exploded);
-    binderBtn.classList.toggle('active', open);
-    binderBtn.textContent = open ? '← Back to Studio' : '🗂 Card Binder (3)';
-  }
-
-  document.querySelectorAll('#holoTopBar button[data-card]').forEach(b => {
-    b.onclick = () => { loadCard(Number(b.dataset.card)); setBinder(false); };
-  });
-  binderBtn.onclick = () => setBinder(!binderOpen);
-
-  document.getElementById('holoEyeBtn').onclick = () => {
-    stage.classList.toggle('clean-ui');
-  };
-
-  depthInput.oninput = () => {
-    depthScale = Number(depthInput.value);
-    depthVal.textContent = depthScale.toFixed(2) + 'x';
-  };
-  glowInput.oninput = () => {
-    glowScale = Number(glowInput.value);
-    glowVal.textContent = glowScale.toFixed(2) + 'x';
-    stage.style.setProperty('--glow', glowScale);
-  };
-
-  motionBtn.onclick = () => {
-    motionOn = !motionOn;
-    motionBtn.classList.toggle('active', motionOn);
-    motionBtn.textContent = motionOn ? 'Enable motion: ON' : 'Enable motion: OFF';
-    // Try iOS DeviceOrientation permission when enabling motion on mobile
-    if (motionOn && typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-      DeviceOrientationEvent.requestPermission().then(res => {
-        if (res === 'granted') gyroActive = true;
-      }).catch(() => {});
-    }
-  };
-
-  window.addEventListener('deviceorientation', (e) => {
-    if (!motionOn || e.beta === null || e.gamma === null) return;
-    gyroActive = true;
-    targetRy = Math.max(-28, Math.min(28, e.gamma * 0.75));
-    targetRx = Math.max(-24, Math.min(24, (e.beta - 45) * -0.6));
-  });
-
-  explodeBtn.onclick = () => {
-    exploded = !exploded;
-    rig.classList.toggle('exploded', exploded);
-    explodeBtn.classList.toggle('active', exploded);
-    explodeBtn.textContent = exploded ? 'Collapse layers' : 'Explode layers';
-    legendEl.classList.toggle('visible', exploded && !binderOpen);
-    if (exploded) {
-      motionOn = false;
-      motionBtn.classList.remove('active');
-      motionBtn.textContent = 'Enable motion: OFF';
-      targetRx = 14; targetRy = -34;
-    } else {
-      targetRx = 0; targetRy = 0;
-    }
-  };
-
-  document.getElementById('holoResetBtn').onclick = () => {
-    exploded = false;
-    rig.classList.remove('exploded');
-    explodeBtn.classList.remove('active');
-    explodeBtn.textContent = 'Explode layers';
-    legendEl.classList.remove('visible');
-    depthScale = 1.80; depthInput.value = 1.80; depthVal.textContent = '1.80x';
-    glowScale = 0.35; glowInput.value = 0.35; glowVal.textContent = '0.35x';
-    stage.style.setProperty('--glow', glowScale);
-    targetRx = 0; targetRy = 0;
-  };
-
-  // Interactive pointer drag & hover tilt
-  sceneEl.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('button, input')) return;
-    pointerDragging = true;
-    motionOn = false;
-    motionBtn.classList.remove('active');
-    motionBtn.textContent = 'Enable motion: OFF';
-    px0 = e.clientX; py0 = e.clientY; rx0 = targetRx; ry0 = targetRy;
-  });
-  window.addEventListener('pointermove', (e) => {
-    if (pointerDragging) {
-      targetRy = Math.max(-48, Math.min(48, ry0 + (e.clientX - px0) * 0.28));
-      targetRx = Math.max(-36, Math.min(36, rx0 - (e.clientY - py0) * 0.24));
-    } else if (!motionOn && !exploded && document.getElementById('panel-t6').classList.contains('active') && !binderOpen) {
-      const r = sceneEl.getBoundingClientRect();
-      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
-        const nx = (e.clientX - r.left) / r.width - 0.5;
-        const ny = (e.clientY - r.top) / r.height - 0.5;
-        targetRy = nx * 38;
-        targetRx = -ny * 30;
-      }
-    }
-  });
-  window.addEventListener('pointerup', () => pointerDragging = false);
-
-  stage.style.setProperty('--glow', glowScale);
-  loadCard(0);
-
-  // Layer depth multipliers: L0 BG, L1 Mid, L2 Hero, L3 FG, L4 UI
-  const baseZ = [-14, 0, 14, 24, 30];
-  const shiftMult = [-0.55, -0.05, 0.55, 1.05, 1.30];
-  const explodeZ = [-55, -10, 42, 92, 138];
-
-  (function tickHolo() {
-    requestAnimationFrame(tickHolo);
-    if (!document.getElementById('panel-t6').classList.contains('active') || binderOpen) return;
-    if (motionOn && !gyroActive && !pointerDragging) {
-      clock += 0.018;
-      targetRy = Math.sin(clock) * 22;
-      targetRx = Math.cos(clock * 0.72) * 13;
-    }
-    curRx += (targetRx - curRx) * 0.11;
-    curRy += (targetRy - curRy) * 0.11;
-
-    rig.style.transform = `rotateX(${curRx.toFixed(2)}deg) rotateY(${curRy.toFixed(2)}deg)`;
-
-    // Update holographic foil & glare angle based on tilt
-    const gx = 50 + curRy * 1.45;
-    const gy = 50 - curRx * 1.55;
-    const ang = 115 + curRy * 1.8 - curRx * 1.2;
-    stage.style.setProperty('--holo-x', gx.toFixed(1) + '%');
-    stage.style.setProperty('--holo-y', gy.toFixed(1) + '%');
-    stage.style.setProperty('--holo-angle', ang.toFixed(1) + 'deg');
-    stage.style.setProperty('--glare-x', gx.toFixed(1) + '%');
-    stage.style.setProperty('--glare-y', gy.toFixed(1) + '%');
-
-    // Apply per-layer Z and XY parallax
-    for (let i = 0; i < layers.length; i++) {
-      if (exploded) {
-        layers[i].style.transform = `translate3d(0px, 0px, ${explodeZ[i]}px)`;
-      } else {
-        const px = curRy * shiftMult[i] * depthScale * 0.42;
-        const py = -curRx * shiftMult[i] * depthScale * 0.42;
-        const pz = baseZ[i] * Math.min(1.5, Math.abs(depthScale) * 0.55);
-        layers[i].style.transform = `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, ${pz.toFixed(2)}px)`;
-      }
-    }
-  })();
-})();
-
-</script>
+<script src="./three.min.js"></script>
 <style>
   :root {
     --bg: #090b10;
@@ -1812,6 +1520,297 @@ document.getElementById('t5ModeWipe').onclick = () => {
   document.getElementById('t5Tri').style.display = 'none';
   document.getElementById('t5Wipe').style.display = 'block';
 };
+
+// ==================== T6 2.5D HOLO CARDS ====================
+const HOLO_CARDS = [
+  {
+    id: 0,
+    tag: "SIR",
+    name: "Solaris Phoenix ex",
+    hp: "HP 240",
+    move: "Astral Clockwork Flare",
+    dmg: "180+",
+    desc: "Ignites golden astrolabe rings across every depth plane; ignore resistance.",
+    num: "088/088 SIR ★★★",
+    rgb: "250, 204, 21",
+    layers: [
+      "./assets/t6_c1_l0_bg.webp",
+      "./assets/t6_c1_l1_mid.webp",
+      "./assets/t6_c1_l2_hero.webp",
+      "./assets/t6_c1_l3_fg.webp"
+    ],
+    prompt: `[L0 Background · opaque 3:4] Full-bleed Japanese collectible trading card game Art Rare background illustration, vertical 3:4 portrait, lush painterly anime gouache: interior of a vast cosmic celestial observatory cathedral at midnight, sweeping deep indigo and violet nebula clouds, giant distant golden armillary arches, sparkling stardust rays. Empty center focal area.
+[L1 Midground · --background transparent] Intricate floating ring of ornate molten-gold celestial astrolabe gears and glowing turquoise starlight rune arcs suspended in the upper-middle of the frame, completely empty transparent alpha space everywhere else.
+[L2 Hero · --background transparent] Majestic mythical Astral Phoenix soaring dynamically toward the viewer in the center, wings dramatically spread wide with layered feathers of luminous molten gold (#FACC15) and crystalline turquoise starlight (#38BDF8), crisp clean silhouette, completely transparent alpha background.
+[L3 Foreground · --background transparent] Delicate floating molten-gold glowing embers, four-pointed starlight glints, and drifting golden feather tips arranged ONLY around the outer edges and corners. Over 80% center completely empty transparent alpha.`
+  },
+  {
+    id: 1,
+    tag: "AR",
+    name: "Kitsune no Ame",
+    hp: "HP 130",
+    move: "Foxfire Origami Waltz",
+    dmg: "110",
+    desc: "Weaves nine aurora tails through lantern rain; switch this spirit with your bench.",
+    num: "074/088 AR ★★",
+    rgb: "244, 114, 182",
+    layers: [
+      "./assets/t6_c2_l0_bg.webp",
+      "./assets/t6_c2_l1_mid.webp",
+      "./assets/t6_c2_l2_hero.webp",
+      "./assets/t6_c2_l3_fg.webp"
+    ],
+    prompt: `[L0 Background · opaque 3:4] Rainy twilight Kyoto spirit shrine street with soft glowing vermilion paper lanterns lining misty wooden eaves, distant silhouette of a red torii gate, wet reflective stone pavement glistening with teal and magenta neon mist.
+[L1 Midground · --background transparent] Swirling translucent cyan and electric-magenta spirit fire wisps (kitsunebi orbs) and floating glowing gold-rimmed paper origami talismans orbiting in a wide crescent around the middle of the frame.
+[L2 Hero · --background transparent] Graceful snow-white mythical nine-tailed spirit fox (Kitsune) poised dynamically mid-leap in the center, wearing a crimson silk shrine ribbon and tiny golden bell, nine lush flowing tails with glowing electric cyan and magenta aurora tips.
+[L3 Foreground · --background transparent] Glowing pink cherry blossom petals drifting across the corners, crisp diagonal silver rain droplets, and luminous bokeh orbs ONLY near the outer borders (>80% empty center).`
+  },
+  {
+    id: 2,
+    tag: "UR",
+    name: "Abyssal Leviathan ex",
+    hp: "HP 270",
+    move: "Prismatic Trench Surge",
+    dmg: "210",
+    desc: "Summons bioluminescent currents from sunken marble ruins; heal 40 damage.",
+    num: "092/088 UR ★★★",
+    rgb: "56, 189, 248",
+    layers: [
+      "./assets/t6_c3_l0_bg.webp",
+      "./assets/t6_c3_l1_mid.webp",
+      "./assets/t6_c3_l2_hero.webp",
+      "./assets/t6_c3_l3_fg.webp"
+    ],
+    prompt: `[L0 Background · opaque 3:4] Sunken Atlantean marble temple columns deep beneath crystal turquoise ocean waters, dramatic diagonal cathedral sunbeams piercing down into deep abyssal sapphire blue.
+[L1 Midground · --background transparent] Translucent bioluminescent lavender-and-aqua jellyfish drifting on the left and right sides with delicate trailing tendrils and curved streams of luminous silver bubbles framing an open center.
+[L2 Hero · --background transparent] Sleek luminous deep-sea Crystal Leviathan Dragon coiling gracefully in an S-curve toward the viewer in the center, iridescent sapphire-blue and pearl translucent scales, flowing bioluminescent aqua fins, coral-pink crystal horns.
+[L3 Foreground · --background transparent] Sparkling rising air bubbles, tiny glowing cyan plankton specks, and silhouette tips of coral branches framing ONLY the outer edges and bottom corners (>80% empty center).`
+  }
+];
+
+(function initHoloCards() {
+  const stage = document.getElementById('holoStage');
+  const rig = document.getElementById('holoRig');
+  const sceneEl = document.getElementById('holoScene');
+  const binderEl = document.getElementById('holoBinder');
+  const binderGrid = document.getElementById('binderGrid');
+  const legendEl = document.getElementById('holoLegend');
+  const layers = [
+    document.getElementById('hl0'),
+    document.getElementById('hl1'),
+    document.getElementById('hl2'),
+    document.getElementById('hl3'),
+    document.getElementById('hl4')
+  ];
+  const depthInput = document.getElementById('holoDepth');
+  const glowInput = document.getElementById('holoGlow');
+  const depthVal = document.getElementById('holoDepthVal');
+  const glowVal = document.getElementById('holoGlowVal');
+  const motionBtn = document.getElementById('holoMotionBtn');
+  const explodeBtn = document.getElementById('holoExplodeBtn');
+  const binderBtn = document.getElementById('holoBinderBtn');
+
+  let activeIdx = 0;
+  let depthScale = 1.80;
+  let glowScale = 0.35;
+  let motionOn = true;
+  let exploded = false;
+  let binderOpen = false;
+  let gyroActive = false;
+
+  let targetRx = 0, targetRy = 0, curRx = 0, curRy = 0;
+  let pointerDragging = false, px0 = 0, py0 = 0, rx0 = 0, ry0 = 0;
+  let clock = 0;
+
+  function loadCard(idx) {
+    activeIdx = idx;
+    const c = HOLO_CARDS[idx];
+    document.querySelectorAll('#holoTopBar button[data-card]').forEach(b =>
+      b.classList.toggle('active', Number(b.dataset.card) === idx)
+    );
+    layers[0].src = c.layers[0];
+    layers[1].src = c.layers[1];
+    layers[2].src = c.layers[2];
+    layers[3].src = c.layers[3];
+    document.getElementById('hcTag').textContent = c.tag;
+    document.getElementById('hcName').textContent = c.name;
+    document.getElementById('hcHp').textContent = c.hp;
+    document.getElementById('hcMove').textContent = c.move;
+    document.getElementById('hcDmg').textContent = c.dmg;
+    document.getElementById('hcDesc').textContent = c.desc;
+    document.getElementById('hcNum').textContent = c.num;
+    stage.style.setProperty('--card-rgb', c.rgb);
+    document.getElementById('t6PromptTitle').textContent = `Exact 4-Layer NB3 Prompts — ${c.name} (1 Opaque + 3 Transparent RGBA)`;
+    document.getElementById('t6PromptText').textContent = c.prompt;
+  }
+
+  // Build Binder Grid cards
+  HOLO_CARDS.forEach((c, idx) => {
+    const pocket = document.createElement('div');
+    pocket.className = 'binder-pocket';
+    pocket.innerHTML = `
+      <div class="binder-thumb">
+        <img src="${c.layers[0]}" alt="" />
+        <img src="${c.layers[1]}" alt="" />
+        <img src="${c.layers[2]}" alt="" />
+        <img src="${c.layers[3]}" alt="" />
+      </div>
+      <div class="binder-meta">
+        <span>${c.name}</span>
+        <span>${c.num.split(' ')[0]} ${c.tag}</span>
+      </div>`;
+    pocket.onclick = () => {
+      loadCard(idx);
+      setBinder(false);
+    };
+    binderGrid.appendChild(pocket);
+  });
+
+  function setBinder(open) {
+    binderOpen = open;
+    binderEl.classList.toggle('active', open);
+    sceneEl.style.display = open ? 'none' : 'flex';
+    document.getElementById('holoControls').style.display = open ? 'none' : 'flex';
+    legendEl.classList.toggle('visible', !open && exploded);
+    binderBtn.classList.toggle('active', open);
+    binderBtn.textContent = open ? '← Back to Studio' : '🗂 Card Binder (3)';
+  }
+
+  document.querySelectorAll('#holoTopBar button[data-card]').forEach(b => {
+    b.onclick = () => { loadCard(Number(b.dataset.card)); setBinder(false); };
+  });
+  binderBtn.onclick = () => setBinder(!binderOpen);
+
+  document.getElementById('holoEyeBtn').onclick = () => {
+    stage.classList.toggle('clean-ui');
+  };
+
+  depthInput.oninput = () => {
+    depthScale = Number(depthInput.value);
+    depthVal.textContent = depthScale.toFixed(2) + 'x';
+  };
+  glowInput.oninput = () => {
+    glowScale = Number(glowInput.value);
+    glowVal.textContent = glowScale.toFixed(2) + 'x';
+    stage.style.setProperty('--glow', glowScale);
+  };
+
+  motionBtn.onclick = () => {
+    motionOn = !motionOn;
+    motionBtn.classList.toggle('active', motionOn);
+    motionBtn.textContent = motionOn ? 'Enable motion: ON' : 'Enable motion: OFF';
+    // Try iOS DeviceOrientation permission when enabling motion on mobile
+    if (motionOn && typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      DeviceOrientationEvent.requestPermission().then(res => {
+        if (res === 'granted') gyroActive = true;
+      }).catch(() => {});
+    }
+  };
+
+  window.addEventListener('deviceorientation', (e) => {
+    if (!motionOn || e.beta === null || e.gamma === null) return;
+    gyroActive = true;
+    targetRy = Math.max(-28, Math.min(28, e.gamma * 0.75));
+    targetRx = Math.max(-24, Math.min(24, (e.beta - 45) * -0.6));
+  });
+
+  explodeBtn.onclick = () => {
+    exploded = !exploded;
+    rig.classList.toggle('exploded', exploded);
+    explodeBtn.classList.toggle('active', exploded);
+    explodeBtn.textContent = exploded ? 'Collapse layers' : 'Explode layers';
+    legendEl.classList.toggle('visible', exploded && !binderOpen);
+    if (exploded) {
+      motionOn = false;
+      motionBtn.classList.remove('active');
+      motionBtn.textContent = 'Enable motion: OFF';
+      targetRx = 14; targetRy = -34;
+    } else {
+      targetRx = 0; targetRy = 0;
+    }
+  };
+
+  document.getElementById('holoResetBtn').onclick = () => {
+    exploded = false;
+    rig.classList.remove('exploded');
+    explodeBtn.classList.remove('active');
+    explodeBtn.textContent = 'Explode layers';
+    legendEl.classList.remove('visible');
+    depthScale = 1.80; depthInput.value = 1.80; depthVal.textContent = '1.80x';
+    glowScale = 0.35; glowInput.value = 0.35; glowVal.textContent = '0.35x';
+    stage.style.setProperty('--glow', glowScale);
+    targetRx = 0; targetRy = 0;
+  };
+
+  // Interactive pointer drag & hover tilt
+  sceneEl.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button, input')) return;
+    pointerDragging = true;
+    motionOn = false;
+    motionBtn.classList.remove('active');
+    motionBtn.textContent = 'Enable motion: OFF';
+    px0 = e.clientX; py0 = e.clientY; rx0 = targetRx; ry0 = targetRy;
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (pointerDragging) {
+      targetRy = Math.max(-48, Math.min(48, ry0 + (e.clientX - px0) * 0.28));
+      targetRx = Math.max(-36, Math.min(36, rx0 - (e.clientY - py0) * 0.24));
+    } else if (!motionOn && !exploded && document.getElementById('panel-t6').classList.contains('active') && !binderOpen) {
+      const r = sceneEl.getBoundingClientRect();
+      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+        const nx = (e.clientX - r.left) / r.width - 0.5;
+        const ny = (e.clientY - r.top) / r.height - 0.5;
+        targetRy = nx * 38;
+        targetRx = -ny * 30;
+      }
+    }
+  });
+  window.addEventListener('pointerup', () => pointerDragging = false);
+
+  stage.style.setProperty('--glow', glowScale);
+  loadCard(0);
+
+  // Layer depth multipliers: L0 BG, L1 Mid, L2 Hero, L3 FG, L4 UI
+  const baseZ = [-14, 0, 14, 24, 30];
+  const shiftMult = [-0.55, -0.05, 0.55, 1.05, 1.30];
+  const explodeZ = [-55, -10, 42, 92, 138];
+
+  (function tickHolo() {
+    requestAnimationFrame(tickHolo);
+    if (!document.getElementById('panel-t6').classList.contains('active') || binderOpen) return;
+    if (motionOn && !gyroActive && !pointerDragging) {
+      clock += 0.018;
+      targetRy = Math.sin(clock) * 22;
+      targetRx = Math.cos(clock * 0.72) * 13;
+    }
+    curRx += (targetRx - curRx) * 0.11;
+    curRy += (targetRy - curRy) * 0.11;
+
+    rig.style.transform = `rotateX(${curRx.toFixed(2)}deg) rotateY(${curRy.toFixed(2)}deg)`;
+
+    // Update holographic foil & glare angle based on tilt
+    const gx = 50 + curRy * 1.45;
+    const gy = 50 - curRx * 1.55;
+    const ang = 115 + curRy * 1.8 - curRx * 1.2;
+    stage.style.setProperty('--holo-x', gx.toFixed(1) + '%');
+    stage.style.setProperty('--holo-y', gy.toFixed(1) + '%');
+    stage.style.setProperty('--holo-angle', ang.toFixed(1) + 'deg');
+    stage.style.setProperty('--glare-x', gx.toFixed(1) + '%');
+    stage.style.setProperty('--glare-y', gy.toFixed(1) + '%');
+
+    // Apply per-layer Z and XY parallax
+    for (let i = 0; i < layers.length; i++) {
+      if (exploded) {
+        layers[i].style.transform = `translate3d(0px, 0px, ${explodeZ[i]}px)`;
+      } else {
+        const px = curRy * shiftMult[i] * depthScale * 0.42;
+        const py = -curRx * shiftMult[i] * depthScale * 0.42;
+        const pz = baseZ[i] * Math.min(1.5, Math.abs(depthScale) * 0.55);
+        layers[i].style.transform = `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, ${pz.toFixed(2)}px)`;
+      }
+    }
+  })();
+})();
 </script>
 </body>
 </html>
