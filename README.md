@@ -22,6 +22,18 @@ Seven zero-shot experiments pushing **Nano Banana 3 on Pika** beyond standard im
 
 Copy any prompt from the [Interactive Feature Lab](https://guanys-dar.github.io/nb3-feature-lab/) and run it in **[Nano Banana 3 on Pika](https://pika.art/apps/nano-banana)**, **Pika API**, or **Pika MCP**.
 
+## Embed Mode (`?embed=1`) for Articles & Docs
+
+Any experiment can be embedded as a clean standalone interactive widget (`<iframe>`) without the outer header, tab navigation, prompt drawer, or footer by adding `?embed=1` (supports both `#tX` hash and `&tab=tX` query parameter):
+
+- **T1 (Spectrogram Audio):** `https://guanys-dar.github.io/nb3-feature-lab/?embed=1#t1`
+- **T2 (360° Sphere + CV):** `https://guanys-dar.github.io/nb3-feature-lab/?embed=1#t2`
+- **T3 (Multiplane RGBA):** `https://guanys-dar.github.io/nb3-feature-lab/?embed=1#t3`
+- **T4 (Knolling Wipe):** `https://guanys-dar.github.io/nb3-feature-lab/?embed=1#t4`
+- **T5 (Relight Wipe):** `https://guanys-dar.github.io/nb3-feature-lab/?embed=1#t5`
+- **T6 (2.5D Holo Cards):** `https://guanys-dar.github.io/nb3-feature-lab/?embed=1#t6`
+- **T7 (3D Anamorphic Art):** `https://guanys-dar.github.io/nb3-feature-lab/?embed=1#t7`
+
 ---
 
 Created by **[Yuanshen Guan](https://github.com/Guanys-dar)**.
