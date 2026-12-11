@@ -15,6 +15,15 @@
 <meta name="twitter:title" content="Nano Banana 3 on Pika — 7 Hidden Capabilities Interactive Lab" />
 <meta name="twitter:description" content="7 interactive Nano Banana 3 experiments &amp; verbatim prompts by Yuanshen Guan. Try on Pika." />
 <meta name="twitter:image" content="https://guanys-dar.github.io/nb3-feature-lab/og-cover.jpg" />
+<script>
+(function() {
+  var s = location.search || '';
+  var h = location.hash || '';
+  if (/[?&]embed=(1|true)/i.test(s) || /[?&]embed=(1|true)/i.test(h)) {
+    document.documentElement.classList.add('embed-mode');
+  }
+})();
+</script>
 <script src="./three.min.js"></script>
 <style>
   :root {
@@ -808,6 +817,101 @@
     .pika-banner { padding: 16px; }
   }
 
+  /* ==================== STANDALONE WIDGET EMBED MODE (?embed=1) ==================== */
+  .embed-bar {
+    display: none;
+  }
+  html.embed-mode, html.embed-mode body {
+    min-height: 0;
+    height: 100%;
+    background: var(--bg);
+  }
+  html.embed-mode header,
+  html.embed-mode .prompt-box,
+  html.embed-mode .pika-banner,
+  html.embed-mode footer.lab-footer,
+  html.embed-mode .section-head > div:first-child {
+    display: none !important;
+  }
+  html.embed-mode .section-head {
+    margin-bottom: 0;
+  }
+  html.embed-mode #panel-t2 .section-head {
+    margin-bottom: 8px;
+    justify-content: flex-end;
+  }
+  html.embed-mode main {
+    max-width: none;
+    min-height: 100%;
+    padding: 8px 10px 6px;
+    display: flex;
+    flex-direction: column;
+  }
+  html.embed-mode .panel.active {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  @media (min-width: 641px) {
+    html.embed-mode #panel-t2 .sphere-shell,
+    html.embed-mode #panel-t7 .ana-stage {
+      flex: 1 1 auto;
+      height: calc(100vh - 58px);
+      min-height: 360px;
+    }
+    html.embed-mode #panel-t2 .sphere-shell {
+      height: calc(100vh - 98px);
+    }
+    html.embed-mode #panel-t6 .holo-stage {
+      flex: 1 1 auto;
+      min-height: calc(100vh - 58px);
+      padding: 54px 16px 84px;
+    }
+  }
+  html.embed-mode .embed-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    padding: 6px 10px;
+    background: rgba(17, 21, 31, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 11.5px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .embed-bar-left {
+    display: flex; align-items: center; gap: 7px; min-width: 0; flex-wrap: wrap;
+  }
+  .embed-bar-left strong { color: var(--text); font-weight: 650; }
+  .embed-bar-left a {
+    color: #cbd5e1; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.22);
+  }
+  .embed-bar-left a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  .embed-bar-right {
+    display: flex; align-items: center; gap: 7px; flex-shrink: 0;
+  }
+  .embed-link-btn {
+    background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--border);
+    padding: 4px 10px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; text-decoration: none;
+    white-space: nowrap; transition: all 0.15s ease;
+  }
+  .embed-link-btn:hover { border-color: #4b5a78; color: #fff; }
+  .embed-pika-btn {
+    background: var(--accent); color: #090b10 !important;
+    border: 1px solid var(--accent);
+    padding: 4px 11px; border-radius: 999px;
+    font-size: 11px; font-weight: 750; text-decoration: none;
+    white-space: nowrap; transition: all 0.15s ease;
+  }
+  .embed-pika-btn:hover { background: #fde047; border-color: #fde047; }
+
 </style>
 </head>
 <body>
@@ -1269,6 +1373,19 @@
     </div>
   </section>
 
+  <!-- ==================== STANDALONE EMBED FOOTER BAR (?embed=1) ==================== -->
+  <div class="embed-bar" id="embedBar">
+    <div class="embed-bar-left">
+      <span class="hud-dot"></span>
+      <strong>Nano Banana 3 on Pika</strong>
+      <span>· Interactive Demo by <a href="https://github.com/Guanys-dar" target="_blank" rel="noopener">Yuanshen Guan</a></span>
+    </div>
+    <div class="embed-bar-right">
+      <a class="embed-link-btn" id="embedFullLink" href="https://guanys-dar.github.io/nb3-feature-lab/" target="_blank" rel="noopener">Open All 7 Demos ↗</a>
+      <a class="embed-pika-btn" href="https://pika.art/apps/nano-banana" target="_blank" rel="noopener">⚡ Try on Pika ↗</a>
+    </div>
+  </div>
+
   <!-- ==================== PIKA CTA BANNER & FOOTER ==================== -->
   <section class="pika-banner" aria-label="Try Nano Banana 3 on Pika">
     <div>
@@ -1328,6 +1445,33 @@ const tabBtns = document.querySelectorAll('#mainTabs button');
 const panels = document.querySelectorAll('.panel');
 let sphereInit = false, mpInit = false, anaInit = false;
 
+function parseUrlTab() {
+  const params = new URLSearchParams(location.search);
+  const qTab = (params.get('tab') || '').toLowerCase();
+  if (['t1','t2','t3','t4','t5','t6','t7'].includes(qTab)) return qTab;
+  const rawHash = location.hash.replace('#', '').split('?')[0].split('&')[0].toLowerCase();
+  if (['t1','t2','t3','t4','t5','t6','t7'].includes(rawHash)) return rawHash;
+  return null;
+}
+
+function updateEmbedLink(target) {
+  const fullLink = document.getElementById('embedFullLink');
+  if (fullLink) {
+    fullLink.href = 'https://guanys-dar.github.io/nb3-feature-lab/#' + target;
+  }
+  if (document.documentElement.classList.contains('embed-mode') && window.parent !== window) {
+    requestAnimationFrame(() => {
+      try {
+        window.parent.postMessage({
+          type: 'nb3-lab-resize',
+          tab: target,
+          height: document.documentElement.scrollHeight
+        }, '*');
+      } catch (e) {}
+    });
+  }
+}
+
 function activateTab(target, pushHash=true) {
   let activeBtn = null;
   tabBtns.forEach(b => {
@@ -1352,6 +1496,7 @@ function activateTab(target, pushHash=true) {
   if (target === 't3' && window.resizeMultiplane) requestAnimationFrame(window.resizeMultiplane);
   if (target === 't7' && !anaInit) { initAnamorphic(); anaInit = true; }
   if (target === 't7' && window.resizeAnamorphic) requestAnimationFrame(window.resizeAnamorphic);
+  updateEmbedLink(target);
 }
 tabBtns.forEach(btn => {
   if (!btn.dataset.tab) return;
@@ -1365,8 +1510,8 @@ document.getElementById('shareLinkBtn').addEventListener('click', (e) => {
   });
 });
 window.addEventListener('hashchange', () => {
-  const h = location.hash.replace('#', '');
-  if (['t1','t2','t3','t4','t5','t6','t7'].includes(h)) activateTab(h, false);
+  const t = parseUrlTab();
+  if (t) activateTab(t, false);
 });
 
 // ==================== T1 AUDIO SPECTROGRAM ====================
@@ -2497,8 +2642,15 @@ function initAnamorphic() {
 
 // Activate deep-linked tab AFTER all data structures and initializers are ready
 (() => {
-  const h = location.hash.replace('#', '');
-  if (['t1','t2','t3','t4','t5','t6','t7'].includes(h)) activateTab(h, false);
+  const t = parseUrlTab();
+  if (t) activateTab(t, false);
+  else updateEmbedLink('t1');
+  if (document.documentElement.classList.contains('embed-mode') && window.parent !== window && typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => {
+      const cur = parseUrlTab() || 't1';
+      updateEmbedLink(cur);
+    }).observe(document.body);
+  }
 })();
 
 </script>
