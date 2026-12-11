@@ -1,0 +1,27 @@
+# Nano Banana 3 on Pika — 7 Hidden Capabilities Interactive Lab
+
+**Live Interactive Lab:** [https://guanys-dar.github.io/nb3-feature-lab/](https://guanys-dar.github.io/nb3-feature-lab/)  
+**Try Nano Banana 3 on Pika:** [https://pika.art/apps/nano-banana](https://pika.art/apps/nano-banana)  
+**Author:** [Yuanshen Guan](https://github.com/Guanys-dar)
+
+![Nano Banana 3 on Pika — 7 Hidden Capabilities Interactive Lab](./og-cover.jpg)
+
+## Overview
+
+Seven zero-shot experiments pushing **Nano Banana 3 on Pika** beyond standard image generation — complete with real-time WebGL / CSS-3D interactive demos and verbatim copyable prompts you can run directly on [Pika](https://pika.art/apps/nano-banana):
+
+1. **[T1 · Spectrogram Audio Edit](https://guanys-dar.github.io/nb3-feature-lab/#t1)** — Convert noisy speech into a grayscale STFT spectrogram, denoise it, paint 4 rising harmonic chimes, and box-delete the word *"not"* purely via natural-language image editing on Pika.
+2. **[T2 · Sphere 360° + Zero-Shot Multi-Channel CV](https://guanys-dar.github.io/nb3-feature-lab/#t2)** — Generate seamless 2K 360° equirectangular worlds plus pixel-aligned monocular depth, surface normals, and panoptic segmentation maps with a live WebGL split-wipe viewer.
+3. **[T3 · Native RGBA Layers → Disney Multiplane Camera](https://guanys-dar.github.io/nb3-feature-lab/#t3)** — Stack 1 opaque sky backdrop and 3 native transparent RGBA layers along the Z-axis in a live dual-viewport Three.js multiplane camera rig.
+4. **[T4 · Zero-Shot Mechanical Disassembly & Ghost-Shadow Knolling](https://guanys-dar.github.io/nb3-feature-lab/#t4)** — Disassemble a 1960s brass rangefinder camera into parallel component rows, or lay out an outfit on a gallery floor while keeping the standing silhouette shadow on the wall.
+5. **[T5 · Visual-Prompt Object Relocation & Caustics Relighting](https://guanys-dar.github.io/nb3-feature-lab/#t5)** — Draw a red box and arrow directly on a photograph to move an iced coffee glass across a marble table with physically recalculated golden-hour caustics.
+6. **[T6 · 2.5D Holographic Parallax Card Binder](https://guanys-dar.github.io/nb3-feature-lab/#t6)** — Three original collectible cards built from 4 native Nano Banana 3 RGBA depth layers each, with pointer/gyroscope 3D tilt, rainbow foil glare, negative-depth diorama mode, and 3D layer explosion.
+7. **[T7 · 3D Anamorphic Perspective Sculpture](https://guanys-dar.github.io/nb3-feature-lab/#t7)** — 787 floating stained-glass and gold-leaf shards cut from a 2K transparent Nano Banana 3 hummingbird and its zero-shot depth map, locking into sub-pixel alignment at `0° Front`.
+
+## Run These Prompts Yourself
+
+Copy any prompt from the [Interactive Feature Lab](https://guanys-dar.github.io/nb3-feature-lab/) and run it in **[Nano Banana 3 on Pika](https://pika.art/apps/nano-banana)**, **Pika API**, or **Pika MCP**.
+
+---
+
+Created by **[Yuanshen Guan](https://github.com/Guanys-dar)**.
