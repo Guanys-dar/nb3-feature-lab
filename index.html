@@ -1226,14 +1226,14 @@
     <div class="section-head">
       <div>
         <h2>T7 · 3D Anamorphic Perspective Sculpture (787 Floating Stained-Glass Shards)</h2>
-        <p>Inspired by @Ayu_AI_0912's viral Nano Banana 3 perspective illusion: from the side (<code>75°</code>), 787 floating stained-glass &amp; gold-leaf fragments look like an abstract cloud suspended in mid-air; sweep the viewpoint to <strong>0° Front</strong> and every shard locks mathematically into a 2K hovering hummingbird. Generated and depth-mapped with Nano Banana 3 on Pika.</p>
+        <p>Inspired by @Ayu_AI_0912's perspective illusion: Nano Banana 3 on Pika generates the 2K transparent stained-glass hummingbird and its zero-shot depth map; a Python script then slices the alpha silhouette into 787 convex Voronoi shards and places them along Z using <code>30%</code> NB3 depth + <code>70%</code> deterministic golden-ratio scatter (pure depth alone would remain a recognizable 3D relief from the side, whereas 70% scatter breaks adjacent shards into an abstract cloud at <code>75°</code>), while perspective scaling <code>(D - z) / D</code> locks every shard into sub-pixel alignment at <strong>0° Front</strong>.</p>
       </div>
     </div>
 
     <div class="ana-stage" id="anaStage">
       <div class="ana-header">
         <h3>What does it look like from the front?</h3>
-        <p>787 hand-cut stained-glass &amp; gold-leaf shards · Art &amp; zero-shot depth by Nano Banana 3</p>
+        <p>2K RGBA art &amp; depth by Nano Banana 3 on Pika · 787 Voronoi shards (30% depth + 70% Z-scatter)</p>
       </div>
       <div class="ana-angle-pill" id="anaPill">LEFT 72°</div>
 
@@ -2220,11 +2220,11 @@ const HOLO_CARDS = [
 
 // ==================== T7 3D ANAMORPHIC SCULPTURE ====================
 document.getElementById('t7PromptText').textContent =
-`[2K Artwork · nb3 t2i --background transparent --resolution 2K] Museum-grade fine-art stained-glass and sea-glass mosaic sculpture illustration of a single magnificent hummingbird hovering in mid-air facing right with wings dramatically fanned upward and backward, isolated cleanly on a completely transparent background. The entire bird is meticulously assembled from hundreds of distinct, crisp, hand-cut jewel-toned stained-glass shards, opalescent sea-glass tiles, ceramic mosaic chips, and tiny hammered gold-leaf bevel fragments: shimmering emerald green and deep sapphire blue wing feathers, vibrant ruby-crimson iridescent throat gorget, turquoise tail plumes, a delicate dark glossy eye, and a slender brushed-gold beak, with three floating amber-and-magenta glass blossom petals near the tip of its beak.
+`[Step 1 · 2K Transparent Artwork on Pika (Background: Transparent, Resolution: 2K)] Museum-grade fine-art stained-glass and sea-glass mosaic sculpture illustration of a single magnificent hummingbird hovering in mid-air facing right with wings dramatically fanned upward and backward, isolated cleanly on a completely transparent background. The entire bird is meticulously assembled from hundreds of distinct, crisp, hand-cut jewel-toned stained-glass shards, opalescent sea-glass tiles, ceramic mosaic chips, and tiny hammered gold-leaf bevel fragments: shimmering emerald green and deep sapphire blue wing feathers, vibrant ruby-crimson iridescent throat gorget, turquoise tail plumes, a delicate dark glossy eye, and a slender brushed-gold beak, with three floating amber-and-magenta glass blossom petals near the tip of its beak.
 
-[Zero-Shot Depth · nb3 i2i] Zero-shot monocular depth map estimation of the exact stained-glass hummingbird mosaic sculpture on solid black (#000000): nearest 3D volumes in white, mid-body in medium gray, farther rear wing and tail in darker gray.
+[Step 2 · Zero-Shot Depth Map on Pika (Attach Step 1 image)] Zero-shot monocular depth map estimation of the exact stained-glass hummingbird mosaic sculpture on solid black (#000000): nearest 3D volumes in white, mid-body in medium gray, farther rear wing and tail in darker gray.
 
-[3D Perspective Math] Each of the 787 convex Voronoi shards sits at Z = z_i (blending NB3 depth + golden-ratio scatter) with vertices scaled by (D_cam - z_i) / D_cam so every ray aligns sub-pixel identically at 0° Front.`;
+[Step 3 · Local Python Voronoi Slicing + 3D Anamorphic Math (Code, not NB3 segmentation)] Python slices the NB3 alpha silhouette into 787 edge-weighted convex Voronoi shards and assigns z_unit = 0.70 * golden_ratio_scatter + 0.30 * nb3_depth_centered (100% continuous depth would still read as a 3D relief bird from 75°; mixing 70% low-discrepancy scatter shatters adjacent shards into an abstract cloud while retaining broad front-to-back depth ordering). Scaling XY vertices by (D_cam - z_i) / D_cam guarantees sub-pixel alignment at 0° Front.`;
 
 function initAnamorphic() {
   const stage = document.getElementById('anaStage');
