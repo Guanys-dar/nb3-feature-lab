@@ -3,16 +3,17 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Nano Banana 3 — 7 Hidden Capabilities Interactive Lab</title>
-<meta name="description" content="7 zero-shot experiments with Gemini Nano Banana 3 API ($1.34 total): spectrogram audio editing, 360° sphere + CV, native RGBA multiplane camera, knolling, visual-prompt relighting, 2.5D holo cards, and 3D anamorphic stained-glass sculpture." />
+<title>Nano Banana 3 on Pika — 7 Hidden Capabilities Interactive Lab</title>
+<meta name="author" content="Yuanshen Guan" />
+<meta name="description" content="7 zero-shot experiments with Nano Banana 3 on Pika by Yuanshen Guan: spectrogram audio editing, 360° sphere + CV, native RGBA multiplane camera, knolling, visual-prompt relighting, 2.5D holo cards, and 3D anamorphic stained-glass sculpture. Copy every prompt and try on Pika." />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Nano Banana 3 — 7 Hidden Capabilities Interactive Lab" />
-<meta property="og:description" content="Audio Edit · 360° Sphere + CV · Multiplane RGBA · Knolling · Relight · 2.5D Holo Cards · 3D Anamorphic Sculpture." />
+<meta property="og:title" content="Nano Banana 3 on Pika — 7 Hidden Capabilities Interactive Lab" />
+<meta property="og:description" content="Interactive demos &amp; copyable prompts by Yuanshen Guan: Audio Edit · 360° Sphere + CV · Multiplane RGBA · Knolling · Relight · 2.5D Holo Cards · 3D Anamorphic Sculpture. Try on Pika." />
 <meta property="og:image" content="https://guanys-dar.github.io/nb3-feature-lab/og-cover.jpg" />
 <meta property="og:url" content="https://guanys-dar.github.io/nb3-feature-lab/" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Nano Banana 3 — 7 Hidden Capabilities Interactive Lab" />
-<meta name="twitter:description" content="36 live NB3 API calls ($1.34 total). Interactive 3D Anamorphic Sculpture, 2.5D Holo Cards, 360° Sphere & copyable prompts." />
+<meta name="twitter:title" content="Nano Banana 3 on Pika — 7 Hidden Capabilities Interactive Lab" />
+<meta name="twitter:description" content="7 interactive Nano Banana 3 experiments &amp; verbatim prompts by Yuanshen Guan. Try on Pika." />
 <meta name="twitter:image" content="https://guanys-dar.github.io/nb3-feature-lab/og-cover.jpg" />
 <script src="./three.min.js"></script>
 <style>
@@ -38,42 +39,87 @@
   }
   header {
     position: sticky; top: 0; z-index: 40;
-    background: rgba(9, 11, 16, 0.88);
+    background: rgba(9, 11, 16, 0.90);
+    -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--border);
-    padding: 12px 24px;
-    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    padding: 10px 24px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .header-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
   }
   .brand {
-    display: flex; align-items: center; gap: 12px;
+    display: flex; align-items: center; gap: 12px; min-width: 0;
   }
   .badge {
-    background: rgba(250, 204, 21, 0.14);
+    background: rgba(250, 204, 21, 0.15);
     color: var(--accent);
-    border: 1px solid rgba(250, 204, 21, 0.35);
-    font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
-    padding: 4px 9px; border-radius: 999px; text-transform: uppercase;
+    border: 1px solid rgba(250, 204, 21, 0.42);
+    font-size: 11px; font-weight: 750; letter-spacing: 0.07em;
+    padding: 4px 10px; border-radius: 999px; text-transform: uppercase;
+    white-space: nowrap; text-decoration: none;
   }
-  .brand h1 { font-size: 16px; font-weight: 650; letter-spacing: -0.01em; }
-  .brand .sub { font-size: 12px; color: var(--muted); }
+  .badge:hover { background: rgba(250, 204, 21, 0.24); }
+  .brand h1 { font-size: 16px; font-weight: 650; letter-spacing: -0.01em; line-height: 1.25; }
+  .brand .sub { font-size: 12px; color: var(--muted); line-height: 1.4; margin-top: 2px; }
+  .brand .sub a, .footer-links a {
+    color: #e2e8f0; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.22);
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+  .brand .sub a:hover, .footer-links a:hover {
+    color: var(--accent); border-bottom-color: var(--accent);
+  }
+  .header-actions {
+    display: flex; align-items: center; gap: 8px; flex-shrink: 0;
+  }
+  .pika-cta {
+    background: var(--accent);
+    color: #090b10 !important;
+    border: 1px solid var(--accent);
+    padding: 7px 14px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 750; letter-spacing: -0.01em;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    box-shadow: 0 0 20px rgba(250, 204, 21, 0.22);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    white-space: nowrap; cursor: pointer;
+  }
+  .pika-cta:hover {
+    background: #fde047; border-color: #fde047;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 24px rgba(250, 204, 21, 0.36);
+  }
+  .pika-cta.sm {
+    padding: 6px 12px; font-size: 12px; border-radius: 8px;
+  }
+  .gh-link {
+    background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 12px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+  .gh-link:hover { border-color: #4b5a78; background: #1f2638; color: #fff; }
 
   nav.tabs {
-    display: flex; gap: 6px; flex-wrap: wrap;
+    display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
   }
   nav.tabs button {
     background: var(--panel);
     color: var(--muted);
     border: 1px solid var(--border);
-    padding: 7px 13px; border-radius: 9px;
+    padding: 7px 12.5px; border-radius: 9px;
     font-size: 12.5px; font-weight: 600;
     cursor: pointer; transition: all 0.16s ease;
+    white-space: nowrap; flex-shrink: 0;
   }
   nav.tabs button:hover { color: var(--text); border-color: #3a465e; }
   nav.tabs button.active {
     background: var(--accent); color: #090b10; border-color: var(--accent);
   }
 
-  main { max-width: 1440px; margin: 0 auto; padding: 20px 24px 48px; }
+  main { max-width: 1440px; margin: 0 auto; padding: 20px 24px 56px; }
   .panel { display: none; animation: fadeIn 0.2s ease; }
   .panel.active { display: block; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
@@ -115,12 +161,15 @@
     padding: 14px 16px;
   }
   .prompt-head {
-    display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
   }
   .prompt-head span { font-size: 11.5px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; }
+  .prompt-actions {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
   .prompt-text {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
-    font-size: 12px; line-height: 1.55; color: #cbd5e1; white-space: pre-wrap;
+    font-size: 12px; line-height: 1.55; color: #cbd5e1; white-space: pre-wrap; word-break: break-word;
   }
 
   /* ==================== T1 AUDIO SPECTROGRAM ==================== */
@@ -266,6 +315,9 @@
   .wipe-after {
     position: absolute; inset: 0; clip-path: inset(0 0 0 50%);
   }
+  .wipe-after img {
+    width: 100%; height: 100%; object-fit: cover;
+  }
   .wipe-bar {
     position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: #fff;
     box-shadow: 0 0 12px rgba(0,0,0,0.8); pointer-events: none;
@@ -313,7 +365,6 @@
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     padding: 64px 20px 96px;
     user-select: none;
-    touch-action: none;
   }
   .holo-top-left {
     position: absolute; top: 16px; left: 16px; z-index: 20;
@@ -343,11 +394,12 @@
     transform-style: preserve-3d;
     will-change: transform;
     cursor: grab;
+    touch-action: none;
   }
   .holo-card-rig:active { cursor: grabbing; }
   @media (max-width: 520px) {
-    .holo-card-rig { width: 285px; height: 380px; }
-    .holo-scene { height: 420px; }
+    .holo-card-rig { width: 268px; height: 357px; }
+    .holo-scene { height: 390px; }
   }
 
   /* Thick metallic silver 3D slab edge */
@@ -600,7 +652,7 @@
     font-size: 12.5px; font-weight: 700;
   }
   .ana-slider-grp input[type=range] {
-    flex: 1; cursor: pointer; accent-color: #181b22;
+    flex: 1; min-width: 0; cursor: pointer; accent-color: #181b22;
   }
   .ana-stage.dark-gallery .ana-slider-grp input[type=range] { accent-color: var(--accent); }
   .ana-slider-grp.aligned input[type=range] { accent-color: #dc2626 !important; }
@@ -624,16 +676,157 @@
   }
   .ana-stage.dark-gallery .ana-btn.active { background: #dc2626; color: #fff; border-color: #dc2626; }
 
+  /* ==================== PIKA FOOTER CTA & RESPONSIVE POLISH ==================== */
+  .pika-banner {
+    margin-top: 28px;
+    background: linear-gradient(135deg, rgba(250, 204, 21, 0.10) 0%, rgba(17, 21, 31, 0.96) 48%, rgba(56, 189, 248, 0.08) 100%);
+    border: 1px solid rgba(250, 204, 21, 0.28);
+    border-radius: 16px;
+    padding: 20px 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+  }
+  .pika-banner h3 {
+    font-size: 17px; font-weight: 750; letter-spacing: -0.01em; color: #fff;
+  }
+  .pika-banner p {
+    font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.5; max-width: 680px;
+  }
+  .pika-banner-actions {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  footer.lab-footer {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    font-size: 12.5px; color: var(--muted);
+  }
+  .footer-links {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+
+  /* Tablet & Mobile Responsive Rules */
+  @media (max-width: 860px) {
+    header { padding: 10px 14px; gap: 8px; }
+    .brand { gap: 9px; }
+    .brand h1 { font-size: 14.5px; }
+    .brand .sub { font-size: 11.5px; }
+    nav.tabs {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      margin: 0 -14px;
+      padding: 2px 14px 4px;
+    }
+    nav.tabs::-webkit-scrollbar { display: none; }
+    nav.tabs button { padding: 6px 11px; font-size: 12px; }
+    main { padding: 16px 14px 44px; }
+    .section-head h2 { font-size: 18.5px; }
+    .section-head p { font-size: 13px; }
+  }
+
+  @media (max-width: 640px) {
+    header { padding: 8px 12px; gap: 6px; }
+    .header-top { flex-wrap: nowrap; align-items: flex-start; gap: 8px; }
+    .badge { display: none; }
+    .brand h1 { font-size: 13.5px; line-height: 1.22; }
+    .brand .sub { font-size: 11px; line-height: 1.3; }
+    .header-actions { gap: 5px; margin-top: 1px; }
+    .gh-link span.gh-txt { display: none; }
+    .gh-link { padding: 6px 8px; }
+    .pika-cta { padding: 6px 10px; font-size: 11.5px; }
+
+    /* T1 Audio mobile polish */
+    .t1-controls { padding: 10px 12px; gap: 6px; }
+    .t1-controls .btn { padding: 6px 10px; font-size: 11.5px; }
+    .t1-stage { padding: 12px; gap: 12px; }
+    .t1-playerbar { padding: 10px 12px 14px; gap: 10px; }
+    .t1-transcript { font-size: 13.5px; }
+
+    /* T2 Sphere 360 mobile polish */
+    .sphere-shell { height: 54vh; min-height: 370px; }
+    .sphere-hud-tl { top: 10px; left: 10px; }
+    .hud-pill { padding: 5px 10px; font-size: 11px; }
+    .sphere-hud-tr { display: none; }
+    .split-right-picker { top: 46px; left: 10px; right: auto; }
+    .sphere-hud-bottom {
+      bottom: 12px; width: max-content; max-width: calc(100% - 16px);
+      padding: 4px; gap: 3px;
+    }
+    .sphere-hud-bottom button { padding: 6px 10px; font-size: 11.5px; }
+
+    /* T3 Multiplane mobile polish */
+    .mp-viewport { aspect-ratio: 16/9; min-height: 185px; }
+    .mp-tag { font-size: 10.5px; padding: 3px 8px; top: 8px; left: 8px; right: 8px; width: fit-content; max-width: calc(100% - 16px); }
+
+    /* T4 & T5 Wipe mobile polish */
+    .compare-stage { padding: 12px; }
+    .wipe-badge { font-size: 10.5px; padding: 4px 8px; top: 8px; }
+
+    /* T6 Holo Cards mobile polish: flow top bar, legend, and controls without overlap */
+    .holo-stage {
+      min-height: 0; padding: 14px 12px;
+      justify-content: flex-start; gap: 12px;
+    }
+    .holo-top-left {
+      position: relative; top: auto; left: auto; right: auto;
+      width: 100%; padding-right: 42px; gap: 6px;
+    }
+    .holo-top-left .btn { padding: 5px 9px; font-size: 11px; }
+    .holo-eye-btn { top: 12px; right: 12px; width: 34px; height: 34px; }
+    .holo-scene { height: 380px; }
+    .holo-explode-legend {
+      position: relative; left: auto; right: auto; bottom: auto;
+      width: 100%; font-size: 11px; padding: 8px 11px;
+    }
+    .holo-controls {
+      position: relative; bottom: auto; left: auto; transform: none;
+      padding: 10px 12px; gap: 8px 10px;
+      width: 100%; max-width: 100%;
+    }
+    .holo-slider { font-size: 11.5px; }
+    .holo-slider input[type=range] { width: 84px; min-width: 0; }
+    .holo-controls .btn { padding: 6px 10px; font-size: 11.5px; }
+    .binder-wrap { padding: 4px 2px; }
+    .binder-grid { padding: 14px; gap: 16px; }
+
+    /* T7 Anamorphic mobile polish: dock controls cleanly without covering sculpture */
+    .ana-stage { height: auto; min-height: 0; display: flex; flex-direction: column; cursor: grab; }
+    .ana-stage canvas { width: 100% !important; height: 360px !important; display: block; }
+    .ana-header { top: 14px; left: 14px; max-width: calc(100% - 138px); }
+    .ana-header h3 { font-size: 17px; line-height: 1.2; }
+    .ana-header p { font-size: 11px; }
+    .ana-angle-pill { top: 14px; right: 14px; padding: 5px 10px; font-size: 11px; }
+    .ana-controls {
+      position: relative; bottom: auto; left: auto; right: auto;
+      margin: 0 10px 10px; padding: 10px 12px; gap: 10px;
+    }
+    .ana-slider-grp { min-width: 0; width: 100%; flex: 1 1 100%; }
+    .ana-readout { min-width: 82px; font-size: 11.5px; }
+
+    .pika-banner { padding: 16px; }
+  }
+
 </style>
 </head>
 <body>
 
 <header>
-  <div class="brand">
-    <span class="badge">Nano Banana 3</span>
-    <div>
-      <h1>7 Hidden Capabilities — Interactive Test Lab</h1>
-      <div class="sub">36 live NB3 API calls · Total settled cost: $1.34 · All original scenes &amp; copyable prompts</div>
+  <div class="header-top">
+    <div class="brand">
+      <a class="badge" href="https://pika.art/apps/nano-banana" target="_blank" rel="noopener">Nano Banana 3 × Pika</a>
+      <div>
+        <h1>7 Hidden Capabilities — Interactive Feature Lab</h1>
+        <div class="sub">All original experiments &amp; verbatim prompts powered by <a href="https://pika.art/apps/nano-banana" target="_blank" rel="noopener">Pika</a> · Created by <a href="https://github.com/Guanys-dar" target="_blank" rel="noopener">Yuanshen Guan</a></div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a class="gh-link" href="https://github.com/Guanys-dar" target="_blank" rel="noopener" title="Yuanshen Guan on GitHub">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 005.47 7.59c.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 014 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span class="gh-txt">Yuanshen Guan</span>
+      </a>
+      <a class="pika-cta" href="https://pika.art/apps/nano-banana" target="_blank" rel="noopener">⚡ Try on Pika ↗</a>
     </div>
   </div>
   <nav class="tabs" id="mainTabs">
@@ -683,7 +876,7 @@
       </div>
 
       <div class="t1-playerbar">
-        <audio id="t1Audio" controls style="height:34px; width:280px"></audio>
+        <audio id="t1Audio" controls preload="metadata" style="height:34px; width:100%; max-width:300px"></audio>
         <div class="t1-transcript" id="t1Transcript">"Nano Banana three is not an audio editor." <em>(+ broadband white noise)</em></div>
       </div>
     </div>
@@ -691,7 +884,10 @@
     <div class="prompt-box">
       <div class="prompt-head">
         <span id="t1PromptTitle">Active Step Prompt</span>
-        <button class="btn" onclick="copyText('t1PromptText', this)">Copy Prompt</button>
+        <div class="prompt-actions">
+          <button class="btn" onclick="copyText('t1PromptText', this)">Copy Prompt</button>
+          <a class="pika-cta sm" href="https://pika.art/apps/nano-banana" target="_blank" rel="noopener">Try on Pika ↗</a>
+        </div>
       </div>
       <div class="prompt-text" id="t1PromptText"></div>
     </div>
@@ -713,7 +909,7 @@
 
     <div class="sphere-shell" id="sphereContainer">
       <div class="sphere-hud-tl">
-        <div class="hud-pill"><span class="hud-dot"></span>Sphere 360° | Gemini Nano Banana 3</div>
+        <div class="hud-pill"><span class="hud-dot"></span>Sphere 360° · Nano Banana 3 on Pika</div>
       </div>
       <div class="sphere-hud-tr hud-pill" id="sphereHud">360° EXPLORATION | YAW 0° | PITCH 0° | FOV 78°</div>
 
@@ -740,7 +936,10 @@
     <div class="prompt-box">
       <div class="prompt-head">
         <span id="t2PromptTitle">Exact Prompt (World 2K Equirectangular + Zero-Shot CV Channels)</span>
-        <button class="btn" onclick="copyText('t2PromptText', this)">Copy Prompt</button>
+        <div class="prompt-actions">
+          <button class="btn" onclick="copyText('t2PromptText', this)">Copy Prompt</button>
+          <a class="pika-cta sm" href="https://pika.art/apps/nano-banana" target="_blank" rel="noopener">Try on Pika ↗</a>
+        </div>
       </div>
       <div class="prompt-text" id="t2PromptText"></div>
     </div>
@@ -798,8 +997,11 @@
 
     <div class="prompt-box">
       <div class="prompt-head">
-        <span>Exact Layer Prompts (NB3 t2i --background transparent)</span>
-        <button class="btn" onclick="copyText('t3PromptText', this)">Copy Prompts</button>
+        <span>Exact Layer Prompts (Nano Banana 3 on Pika · Transparent Background)</span>
+        <div class="prompt-actions">
+          <button class="btn" onclick="copyText('t3PromptText', this)">Copy Prompts</button>
+          <a class="pika-cta sm" href="https://pika.art/apps/nano-banana" target="_blank" rel="noopener">Try on Pika ↗</a>
+        </div>
       </div>
       <div class="prompt-text" id="t3PromptText"></div>
     </div>
@@ -853,7 +1055,10 @@
     <div class="prompt-box">
       <div class="prompt-head">
         <span id="t4PromptTitle">Exact Prompt — T4-A Camera Mechanical Knolling</span>
-        <button class="btn" onclick="copyText('t4PromptText', this)">Copy Prompt</button>
+        <div class="prompt-actions">
+          <button class="btn" onclick="copyText('t4PromptText', this)">Copy Prompt</button>
+          <a class="pika-cta sm" href="https://pika.art/apps/nano-banana" target="_blank" rel="noopener">Try on Pika ↗</a>
+        </div>
       </div>
       <div class="prompt-text" id="t4PromptText"></div>
     </div>
@@ -908,7 +1113,10 @@
     <div class="prompt-box">
       <div class="prompt-head">
         <span>Exact Prompt — Visual Prompting Object Relocation + Optical Caustics</span>
-        <button class="btn" onclick="copyText('t5PromptText', this)">Copy Prompt</button>
+        <div class="prompt-actions">
+          <button class="btn" onclick="copyText('t5PromptText', this)">Copy Prompt</button>
+          <a class="pika-cta sm" href="https://pika.art/apps/nano-banana" target="_blank" rel="noopener">Try on Pika ↗</a>
+        </div>
       </div>
       <div class="prompt-text" id="t5PromptText"></div>
     </div>
@@ -919,7 +1127,7 @@
     <div class="section-head">
       <div>
         <h2>T6 · 2.5D Holographic Parallax Cards (Native NB3 4-Layer RGBA Split)</h2>
-        <p>Inspired by @LerSentAI's viral 2.5D collectible cards—built with 3 original Secret Rare artworks where Nano Banana 3 generates 1 atmospheric background + 3 true-alpha RGBA depth layers per card (12 layers total, $0.36). Drag/tilt to inspect parallax &amp; rainbow foil, slide <code>Depth</code> negative for a recessed diorama box, or hit <strong>Explode Layers</strong> to fan all 4 NB3 layers apart in 3D.</p>
+        <p>Inspired by @LerSentAI's viral 2.5D collectible cards—built with 3 original Secret Rare artworks on Pika where Nano Banana 3 generates 1 atmospheric background + 3 true-alpha RGBA depth layers per card (12 layers total). Drag/tilt to inspect parallax &amp; rainbow foil, slide <code>Depth</code> negative for a recessed diorama box, or hit <strong>Explode Layers</strong> to fan all 4 NB3 layers apart in 3D.</p>
       </div>
     </div>
 
@@ -961,7 +1169,7 @@
                 <div class="holo-move-desc" id="hcDesc">Ignites golden astrolabe rings across every depth plane; ignore resistance.</div>
                 <div class="holo-footer">
                   <span id="hcNum">088/088 SIR ★★★</span>
-                  <span>NANO BANANA 3 · 4-LAYER RGBA</span>
+                  <span>NANO BANANA 3 ON PIKA · RGBA</span>
                 </div>
               </div>
             </div>
@@ -1003,7 +1211,10 @@
     <div class="prompt-box">
       <div class="prompt-head">
         <span id="t6PromptTitle">Exact 4-Layer NB3 Prompts — Solaris Phoenix ex (1 Opaque + 3 Transparent RGBA)</span>
-        <button class="btn" onclick="copyText('t6PromptText', this)">Copy Prompts</button>
+        <div class="prompt-actions">
+          <button class="btn" onclick="copyText('t6PromptText', this)">Copy Prompts</button>
+          <a class="pika-cta sm" href="https://pika.art/apps/nano-banana" target="_blank" rel="noopener">Try on Pika ↗</a>
+        </div>
       </div>
       <div class="prompt-text" id="t6PromptText"></div>
     </div>
@@ -1015,7 +1226,7 @@
     <div class="section-head">
       <div>
         <h2>T7 · 3D Anamorphic Perspective Sculpture (787 Floating Stained-Glass Shards)</h2>
-        <p>Inspired by @Ayu_AI_0912's viral Nano Banana 3 perspective illusion: from the side (<code>75°</code>), 787 floating stained-glass &amp; gold-leaf fragments look like an abstract cloud suspended in mid-air; sweep the viewpoint to <strong>0° Front</strong> and every shard locks mathematically into a 2K hovering hummingbird. Generated, depth-mapped, and segmented from Nano Banana 3 ($0.09 total).</p>
+        <p>Inspired by @Ayu_AI_0912's viral Nano Banana 3 perspective illusion: from the side (<code>75°</code>), 787 floating stained-glass &amp; gold-leaf fragments look like an abstract cloud suspended in mid-air; sweep the viewpoint to <strong>0° Front</strong> and every shard locks mathematically into a 2K hovering hummingbird. Generated and depth-mapped with Nano Banana 3 on Pika.</p>
       </div>
     </div>
 
@@ -1049,19 +1260,63 @@
     <div class="prompt-box">
       <div class="prompt-head">
         <span>Exact NB3 Prompts — 2K Transparent Stained-Glass Hummingbird + Zero-Shot Depth Map</span>
-        <button class="btn" onclick="copyText('t7PromptText', this)">Copy Prompts</button>
+        <div class="prompt-actions">
+          <button class="btn" onclick="copyText('t7PromptText', this)">Copy Prompts</button>
+          <a class="pika-cta sm" href="https://pika.art/apps/nano-banana" target="_blank" rel="noopener">Try on Pika ↗</a>
+        </div>
       </div>
       <div class="prompt-text" id="t7PromptText"></div>
     </div>
   </section>
 
+  <!-- ==================== PIKA CTA BANNER & FOOTER ==================== -->
+  <section class="pika-banner" aria-label="Try Nano Banana 3 on Pika">
+    <div>
+      <h3>Run every Nano Banana 3 experiment yourself on Pika</h3>
+      <p>Generate up to 8K imagery, true transparent RGBA layers, multi-reference edits, and zero-shot depth/normal maps directly in Pika's Nano Banana 3 app, Pika API, or Pika MCP.</p>
+    </div>
+    <div class="pika-banner-actions">
+      <a class="pika-cta" href="https://pika.art/apps/nano-banana" target="_blank" rel="noopener">⚡ Try on Pika ↗</a>
+      <a class="btn" href="https://pika.art/learn" target="_blank" rel="noopener" style="text-decoration:none">Read Tutorial on Pika Learn ↗</a>
+    </div>
+  </section>
+
+  <footer class="lab-footer">
+    <div>Nano Banana 3 Interactive Feature Lab · Built by <a href="https://github.com/Guanys-dar" target="_blank" rel="noopener" style="color:#eef2f8;text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.25)">Yuanshen Guan</a></div>
+    <div class="footer-links">
+      <a href="https://pika.art/apps/nano-banana" target="_blank" rel="noopener">Try on Pika</a>
+      <a href="https://pika.art/learn" target="_blank" rel="noopener">Pika Learn</a>
+      <a href="https://github.com/Guanys-dar" target="_blank" rel="noopener">GitHub (@Guanys-dar)</a>
+      <a href="https://github.com/Guanys-dar/nb3-feature-lab" target="_blank" rel="noopener">Source Repo</a>
+    </div>
+  </footer>
+
 </main>
 
 <script>
 // ==================== UTILITIES ====================
+function writeClipboard(text, onDone) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(onDone).catch(() => fallbackCopy(text, onDone));
+  } else {
+    fallbackCopy(text, onDone);
+  }
+}
+function fallbackCopy(text, onDone) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
+  if (onDone) onDone();
+}
 function copyText(id, btn) {
   const txt = document.getElementById(id).textContent;
-  navigator.clipboard.writeText(txt).then(() => {
+  writeClipboard(txt, () => {
     const old = btn.textContent;
     btn.textContent = "Copied!";
     setTimeout(() => btn.textContent = old, 1400);
@@ -1074,34 +1329,45 @@ const panels = document.querySelectorAll('.panel');
 let sphereInit = false, mpInit = false, anaInit = false;
 
 function activateTab(target, pushHash=true) {
-  tabBtns.forEach(b => { if (b.dataset.tab) b.classList.toggle('active', b.dataset.tab === target); });
+  let activeBtn = null;
+  tabBtns.forEach(b => {
+    if (b.dataset.tab) {
+      const isAct = b.dataset.tab === target;
+      b.classList.toggle('active', isAct);
+      if (isAct) activeBtn = b;
+    }
+  });
   panels.forEach(p => p.classList.toggle('active', p.id === 'panel-' + target));
   if (pushHash && history.replaceState) history.replaceState(null, '', '#' + target);
+  if (activeBtn && activeBtn.scrollIntoView) {
+    try { activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (e) {}
+  }
+  if (target !== 't1' && typeof t1Audio !== 'undefined' && t1Audio && !t1Audio.paused) {
+    t1SeqRunning = false;
+    t1Audio.pause();
+  }
   if (target === 't2' && !sphereInit) { initSphere360(); sphereInit = true; }
-  if (target === 't2' && window.resizeSphere) window.resizeSphere();
+  if (target === 't2' && window.resizeSphere) requestAnimationFrame(window.resizeSphere);
   if (target === 't3' && !mpInit) { initMultiplane(); mpInit = true; }
-  if (target === 't3' && window.resizeMultiplane) window.resizeMultiplane();
+  if (target === 't3' && window.resizeMultiplane) requestAnimationFrame(window.resizeMultiplane);
   if (target === 't7' && !anaInit) { initAnamorphic(); anaInit = true; }
-  if (target === 't7' && window.resizeAnamorphic) window.resizeAnamorphic();
+  if (target === 't7' && window.resizeAnamorphic) requestAnimationFrame(window.resizeAnamorphic);
 }
 tabBtns.forEach(btn => {
   if (!btn.dataset.tab) return;
   btn.addEventListener('click', () => activateTab(btn.dataset.tab, true));
 });
 document.getElementById('shareLinkBtn').addEventListener('click', (e) => {
-  navigator.clipboard.writeText(window.location.href).then(() => {
-    e.target.textContent = '✓ Link Copied';
-    setTimeout(() => e.target.textContent = '🔗 Share', 1600);
+  const btn = e.currentTarget;
+  writeClipboard(window.location.href, () => {
+    btn.textContent = '✓ Link Copied';
+    setTimeout(() => btn.textContent = '🔗 Share', 1600);
   });
 });
 window.addEventListener('hashchange', () => {
   const h = location.hash.replace('#', '');
   if (['t1','t2','t3','t4','t5','t6','t7'].includes(h)) activateTab(h, false);
 });
-(() => {
-  const h = location.hash.replace('#', '');
-  if (['t1','t2','t3','t4','t5','t6','t7'].includes(h)) activateTab(h, false);
-})();
 
 // ==================== T1 AUDIO SPECTROGRAM ====================
 const T1_DATA = [
@@ -1244,12 +1510,14 @@ function initSphere360() {
   let splitX = 0.5;
   let autoOrbit = true;
 
+  const drawSize = new THREE.Vector2();
+  renderer.getDrawingBufferSize(drawSize);
   const uniforms = {
     texA: { value: getTex(T2_SCENES.ocean.world) },
     texB: { value: getTex(T2_SCENES.ocean.normals) },
     useSplit: { value: 0.0 },
     splitX: { value: 0.5 },
-    resX: { value: container.clientWidth * renderer.getPixelRatio() }
+    resX: { value: drawSize.x || (container.clientWidth * renderer.getPixelRatio()) }
   };
 
   const mat = new THREE.ShaderMaterial({
@@ -1366,13 +1634,15 @@ function initSphere360() {
   }, { passive: false });
 
   window.resizeSphere = () => {
-    if (!container.clientWidth) return;
+    if (!container.clientWidth || !container.clientHeight) return;
     camera.aspect = container.clientWidth / container.clientHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(container.clientWidth, container.clientHeight);
-    uniforms.resX.value = container.clientWidth * renderer.getPixelRatio();
+    renderer.getDrawingBufferSize(drawSize);
+    uniforms.resX.value = drawSize.x || (container.clientWidth * renderer.getPixelRatio());
   };
   window.addEventListener('resize', window.resizeSphere);
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(window.resizeSphere).observe(container);
 
   applyTextures();
   (function animate() {
@@ -1513,7 +1783,7 @@ function initMultiplane() {
   });
 
   window.resizeMultiplane = () => {
-    if (!topEl.clientWidth) return;
+    if (!topEl.clientWidth || !topEl.clientHeight || !botEl.clientWidth || !botEl.clientHeight) return;
     debugCam.aspect = topEl.clientWidth / topEl.clientHeight;
     debugCam.updateProjectionMatrix();
     rTop.setSize(topEl.clientWidth, topEl.clientHeight);
@@ -1522,6 +1792,7 @@ function initMultiplane() {
     rBot.setSize(botEl.clientWidth, botEl.clientHeight);
   };
   window.addEventListener('resize', window.resizeMultiplane);
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(window.resizeMultiplane).observe(topEl);
 
   let clock = 0;
   (function animate() {
@@ -1875,8 +2146,8 @@ const HOLO_CARDS = [
     targetRx = 0; targetRy = 0;
   };
 
-  // Interactive pointer drag & hover tilt
-  sceneEl.addEventListener('pointerdown', (e) => {
+  // Interactive pointer drag & hover tilt (bound to card rig so page scroll stays smooth on mobile)
+  rig.addEventListener('pointerdown', (e) => {
     if (e.target.closest('button, input')) return;
     pointerDragging = true;
     motionOn = false;
@@ -1931,10 +2202,11 @@ const HOLO_CARDS = [
     stage.style.setProperty('--glare-x', gx.toFixed(1) + '%');
     stage.style.setProperty('--glare-y', gy.toFixed(1) + '%');
 
-    // Apply per-layer Z and XY parallax
+    // Apply per-layer Z and XY parallax (scale down explode Z spread on compact mobile screens)
+    const expFactor = window.innerWidth <= 520 ? 0.68 : 1.0;
     for (let i = 0; i < layers.length; i++) {
       if (exploded) {
-        layers[i].style.transform = `translate3d(0px, 0px, ${explodeZ[i]}px)`;
+        layers[i].style.transform = `translate3d(0px, 0px, ${(explodeZ[i] * expFactor).toFixed(1)}px)`;
       } else {
         const px = curRy * shiftMult[i] * depthScale * 0.42;
         const py = -curRx * shiftMult[i] * depthScale * 0.42;
@@ -1967,10 +2239,17 @@ function initAnamorphic() {
 
   const CAM_DIST = 11.0;
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(34, stage.clientWidth / stage.clientHeight, 0.1, 100);
+  function getAnaViewportSize() {
+    const w = stage.clientWidth || 320;
+    const isMobile = window.innerWidth <= 640;
+    const h = isMobile ? 360 : (stage.clientHeight || 540);
+    return { w, h };
+  }
+  const initSz = getAnaViewportSize();
+  const camera = new THREE.PerspectiveCamera(34, initSz.w / initSz.h, 0.1, 100);
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.setSize(initSz.w, initSz.h);
   stage.prepend(renderer.domElement);
 
   const shadowCanvas = document.createElement('canvas');
@@ -2149,12 +2428,14 @@ function initAnamorphic() {
   window.addEventListener('pointerup', () => dragging = false);
 
   window.resizeAnamorphic = () => {
-    if (!stage.clientWidth) return;
-    camera.aspect = stage.clientWidth / stage.clientHeight;
+    const sz = getAnaViewportSize();
+    if (!sz.w || !sz.h) return;
+    camera.aspect = sz.w / sz.h;
     camera.updateProjectionMatrix();
-    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    renderer.setSize(sz.w, sz.h);
   };
   window.addEventListener('resize', window.resizeAnamorphic);
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(window.resizeAnamorphic).observe(stage);
 
   let tSec = 0;
   function choreoYaw(t) {
@@ -2213,6 +2494,12 @@ function initAnamorphic() {
     renderer.render(scene, camera);
   })(performance.now());
 }
+
+// Activate deep-linked tab AFTER all data structures and initializers are ready
+(() => {
+  const h = location.hash.replace('#', '');
+  if (['t1','t2','t3','t4','t5','t6','t7'].includes(h)) activateTab(h, false);
+})();
 
 </script>
 </body>
