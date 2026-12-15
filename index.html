@@ -160,6 +160,8 @@
   }
   .btn.sky { background: rgba(56,189,248,0.16); color: #7dd3fc; border-color: rgba(56,189,248,0.4); }
   .btn.sky.active { background: var(--accent-2); color: #07131d; border-color: var(--accent-2); }
+  .choices, .t1-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .t1-actions { margin-left: auto; }
 
   /* Prompt drawer */
   .prompt-box {
@@ -299,6 +301,10 @@
     display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 5px;
   }
   .slider-row input[type=range] { width: 100%; accent-color: var(--accent); }
+  .mp-heading {
+    font-size: 11.5px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.06em; margin-top: 4px;
+  }
   .layer-toggle {
     display: flex; align-items: center; justify-content: space-between;
     background: var(--panel-2); border: 1px solid var(--border);
@@ -818,13 +824,38 @@
   }
 
   /* ==================== STANDALONE WIDGET EMBED MODE (?embed=1) ==================== */
+  @font-face {
+    font-family: "Telka"; font-weight: 400; font-display: swap;
+    src: url("https://cdn.pika.art/fonts/Telka-Regular.woff2") format("woff2");
+  }
+  @font-face {
+    font-family: "Telka"; font-weight: 500; font-display: swap;
+    src: url("https://cdn.pika.art/fonts/Telka-Medium.woff2") format("woff2");
+  }
   .embed-bar {
     display: none;
   }
+  html.embed-mode {
+    --bg: #222222;
+    --panel: transparent;
+    --panel-2: rgba(252, 250, 247, 0.05);
+    --border: rgba(252, 250, 247, 0.1);
+    --text: #fdfcfa;
+    --muted: rgba(252, 250, 247, 0.7);
+    --accent: #fff785;
+    --accent-2: #fff785;
+    --accent-3: #fff785;
+    --glass: rgba(34, 34, 34, 0.8);
+    --pad: 32px;
+    color-scheme: dark;
+  }
   html.embed-mode, html.embed-mode body {
     min-height: 0;
-    height: 100%;
     background: var(--bg);
+  }
+  html.embed-mode body {
+    font-family: "Telka", ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: 0.02em;
   }
   html.embed-mode header,
   html.embed-mode .prompt-box,
@@ -836,81 +867,247 @@
   html.embed-mode .section-head {
     margin-bottom: 0;
   }
-  html.embed-mode #panel-t2 .section-head {
-    margin-bottom: 8px;
-    justify-content: flex-end;
-  }
   html.embed-mode main {
     max-width: none;
-    min-height: 100%;
-    padding: 8px 10px 6px;
-    display: flex;
-    flex-direction: column;
+    padding: 0;
   }
-  html.embed-mode .panel.active {
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
+  html.embed-mode .card {
+    border: 0;
+    border-radius: 0;
   }
-  @media (min-width: 641px) {
-    html.embed-mode #panel-t2 .sphere-shell,
-    html.embed-mode #panel-t7 .ana-stage {
-      flex: 1 1 auto;
-      height: calc(100vh - 58px);
-      min-height: 360px;
-    }
-    html.embed-mode #panel-t2 .sphere-shell {
-      height: calc(100vh - 98px);
-    }
-    html.embed-mode #panel-t6 .holo-stage {
-      flex: 1 1 auto;
-      min-height: calc(100vh - 58px);
-      padding: 54px 16px 84px;
-    }
-  }
+  html.embed-mode .t1-controls,
+  html.embed-mode .t1-playerbar,
+  html.embed-mode .compare-toolbar,
+  html.embed-mode .scene-bar,
   html.embed-mode .embed-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-top: 8px;
-    padding: 6px 10px;
-    background: rgba(17, 21, 31, 0.92);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    font-size: 11.5px;
-    color: var(--muted);
-    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    width: 100%; padding: 24px var(--pad); border: 0; background: transparent;
   }
-  .embed-bar-left {
-    display: flex; align-items: center; gap: 7px; min-width: 0; flex-wrap: wrap;
-  }
-  .embed-bar-left strong { color: var(--text); font-weight: 650; }
-  .embed-bar-left a {
-    color: #cbd5e1; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.22);
-  }
-  .embed-bar-left a:hover { color: var(--accent); border-bottom-color: var(--accent); }
-  .embed-bar-right {
-    display: flex; align-items: center; gap: 7px; flex-shrink: 0;
-  }
-  .embed-link-btn {
+
+  html.embed-mode .btn,
+  html.embed-mode .ana-stage .ana-btn,
+  html.embed-mode .embed-cta {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 40px; padding: 0 16px; border: 0; border-radius: 999px;
     background: var(--panel-2); color: var(--text);
-    border: 1px solid var(--border);
-    padding: 4px 10px; border-radius: 999px;
-    font-size: 11px; font-weight: 600; text-decoration: none;
-    white-space: nowrap; transition: all 0.15s ease;
+    font-family: inherit; font-size: 14px; font-weight: 500; letter-spacing: 0.02em;
+    text-decoration: none; white-space: nowrap; transition: all 0.15s ease;
   }
-  .embed-link-btn:hover { border-color: #4b5a78; color: #fff; }
-  .embed-pika-btn {
-    background: var(--accent); color: #090b10 !important;
-    border: 1px solid var(--accent);
-    padding: 4px 11px; border-radius: 999px;
-    font-size: 11px; font-weight: 750; text-decoration: none;
-    white-space: nowrap; transition: all 0.15s ease;
+  html.embed-mode .btn:hover, html.embed-mode .ana-stage .ana-btn:hover { background: var(--border); }
+  html.embed-mode .btn.active { background: var(--panel-2); color: var(--text); }
+  html.embed-mode .btn.primary, html.embed-mode .embed-cta { background: #fff; color: #111; }
+  html.embed-mode .btn.primary:hover, html.embed-mode .embed-cta:hover { background: #eeece8; }
+  html.embed-mode #btnAutoOrbit.active,
+  html.embed-mode #holoMotionBtn.active,
+  html.embed-mode #holoExplodeBtn.active,
+  html.embed-mode .ana-stage .ana-btn.active {
+    background: rgba(255, 247, 133, 0.1); color: var(--accent);
   }
-  .embed-pika-btn:hover { background: #fde047; border-color: #fde047; }
+
+  html.embed-mode .choices {
+    position: relative; flex-wrap: nowrap; gap: 2px; padding: 2px;
+    max-width: 100%; overflow-x: auto; scrollbar-width: none;
+    background: var(--panel-2); border-radius: 999px;
+  }
+  html.embed-mode .choices::-webkit-scrollbar { display: none; }
+  html.embed-mode .choices .btn {
+    flex: none; height: 36px; padding: 0 12px;
+    background: transparent; color: var(--muted);
+  }
+  html.embed-mode .choices .btn:hover { background: var(--border); color: var(--text); }
+  html.embed-mode .choices .btn.active { background: #fcfaf7; color: #111; }
+
+  html.embed-mode .spec-label,
+  html.embed-mode .mp-tag,
+  html.embed-mode .wipe-badge,
+  html.embed-mode .hud-pill,
+  html.embed-mode .ana-angle-pill {
+    padding: 6px 12px; border: 0; border-radius: 999px;
+    background: var(--glass); backdrop-filter: blur(8px);
+    font-size: 12px; font-weight: 500; letter-spacing: 0.02em;
+  }
+  html.embed-mode .sphere-hud-tr,
+  html.embed-mode .ana-angle-pill {
+    font-family: ui-monospace, Menlo, monospace; font-weight: 400; letter-spacing: 0;
+  }
+  html.embed-mode .hud-dot { box-shadow: none; }
+
+  html.embed-mode .t1-actions { margin-left: 0; }
+  html.embed-mode .t1-stage { padding: 0 var(--pad); }
+  html.embed-mode .spec-wrap { border: 0; border-radius: 12px; }
+  html.embed-mode .playhead { width: 2px; box-shadow: none; }
+  html.embed-mode .t1-playerbar { justify-content: flex-start; gap: 16px; padding-bottom: 0; }
+  html.embed-mode .t1-transcript { font-size: 16px; font-weight: 400; letter-spacing: 0.02em; line-height: 1.5; }
+
+  html.embed-mode .sphere-shell {
+    height: auto; min-height: 0; aspect-ratio: 2/1;
+    border: 0; border-radius: 0; background: #181818;
+  }
+  html.embed-mode .sphere-shell canvas,
+  html.embed-mode .mp-viewport canvas {
+    position: absolute; inset: 0;
+  }
+  html.embed-mode .sphere-hud-bottom,
+  html.embed-mode .split-right-picker {
+    flex-wrap: nowrap; gap: 2px; padding: 2px; border: 0;
+    background: var(--glass); font-size: 12px;
+  }
+  html.embed-mode .split-right-picker { padding-left: 10px; }
+  html.embed-mode .sphere-hud-bottom button,
+  html.embed-mode .split-right-picker button {
+    height: 36px; padding: 0 14px; color: var(--muted);
+    font-family: inherit; font-size: 14px; font-weight: 500; letter-spacing: 0.02em;
+  }
+  html.embed-mode .split-right-picker button { height: 28px; padding: 0 10px; font-size: 12px; }
+  html.embed-mode .sphere-hud-bottom button:hover { background: transparent; color: var(--text); }
+  html.embed-mode .sphere-hud-bottom button.active,
+  html.embed-mode .split-right-picker button.active {
+    background: #fcfaf7; color: #111;
+  }
+  html.embed-mode .split-handle,
+  html.embed-mode .wipe-knob {
+    width: 44px; height: 44px; border: 0; background: #fcfaf7; color: #111;
+  }
+
+  html.embed-mode .mp-layout { grid-template-columns: minmax(0, 1fr) 376px; gap: 0; }
+  html.embed-mode .mp-split { gap: 2px; }
+  html.embed-mode .mp-viewport { border: 0; border-radius: 0; background: #181818; }
+  html.embed-mode .mp-sidebar { padding: var(--pad); gap: 20px; }
+  html.embed-mode .mp-heading,
+  html.embed-mode .embed-label {
+    margin: 0; color: var(--accent); font-family: ui-monospace, Menlo, monospace;
+    font-size: 14px; font-weight: 400; letter-spacing: 0.02em; line-height: 1.5; text-transform: uppercase;
+  }
+  html.embed-mode .slider-row label { font-size: 14px; color: var(--text); margin-bottom: 10px; }
+  html.embed-mode .slider-row strong {
+    font-family: ui-monospace, Menlo, monospace; font-weight: 400; letter-spacing: 0; color: var(--muted);
+  }
+  html.embed-mode .layer-toggle { gap: 12px; padding: 12px 16px; border: 0; border-radius: 12px; font-size: 14px; }
+  html.embed-mode .layer-toggle + .layer-toggle { margin-top: -12px; }
+
+  html.embed-mode .compare-stage { padding: 0 var(--pad); background: transparent; }
+  html.embed-mode .wipe-container { border: 0; border-radius: 12px; }
+  html.embed-mode .triptych figure,
+  html.embed-mode .sbs-grid figure {
+    border: 0; border-radius: 12px; background: var(--panel-2);
+  }
+  html.embed-mode .triptych figcaption,
+  html.embed-mode .sbs-grid figcaption {
+    padding: 12px 16px; font-size: 14px; font-weight: 400;
+  }
+
+  html.embed-mode .holo-stage {
+    min-height: 0; border: 0; border-radius: 0;
+    background: radial-gradient(circle at 50% 46%, #353535 0%, #222222 62%);
+  }
+  html.embed-mode .holo-eye-btn { width: 40px; height: 40px; border: 0; background: var(--panel-2); }
+  html.embed-mode .holo-eye-btn:hover { background: var(--border); color: var(--text); }
+  html.embed-mode .holo-controls,
+  html.embed-mode .ana-stage .ana-controls {
+    border: 0; background: var(--glass); backdrop-filter: blur(16px); color: var(--text);
+  }
+  html.embed-mode .holo-slider { font-size: 14px; font-weight: 400; color: var(--text); }
+  html.embed-mode .holo-slider code,
+  html.embed-mode .ana-stage .ana-readout {
+    font-family: ui-monospace, Menlo, monospace; font-size: 12px; font-weight: 400; letter-spacing: 0;
+    color: var(--muted);
+  }
+  html.embed-mode .holo-explode-legend {
+    border: 0; border-radius: 12px; background: var(--glass); color: var(--muted); font-size: 12px;
+  }
+  html.embed-mode .holo-explode-legend b { font-weight: 500; }
+  html.embed-mode .binder-grid { border: 0; border-radius: 16px; background: var(--panel-2); box-shadow: none; }
+  html.embed-mode .binder-pocket { border: 0; background: transparent; }
+  html.embed-mode .binder-meta { font-size: 14px; font-weight: 500; }
+
+  html.embed-mode .ana-stage { min-height: 0; border: 0; border-radius: 0; }
+  html.embed-mode .ana-stage.dark-gallery {
+    background: radial-gradient(circle at 50% 44%, #353535 0%, #222222 65%);
+  }
+  html.embed-mode .ana-header h3 { font-size: 24px; font-weight: 500; letter-spacing: 0; }
+  html.embed-mode .ana-header p { font-size: 14px; font-weight: 400; }
+  html.embed-mode .ana-stage.dark-gallery .ana-header p { color: var(--muted); }
+  html.embed-mode .ana-slider-grp { font-size: 14px; font-weight: 400; }
+  html.embed-mode .ana-slider-grp input[type=range] { accent-color: var(--accent) !important; }
+  html.embed-mode .ana-stage .ana-angle-pill { background: rgba(34, 34, 34, 0.8); }
+  html.embed-mode .ana-stage.dark-gallery .ana-angle-pill { background: var(--border); }
+  html.embed-mode .ana-stage .ana-angle-pill.aligned { background: var(--accent); color: #111; box-shadow: none; }
+  html.embed-mode .ana-stage .ana-controls { background: #2d2d2d; }
+  html.embed-mode .ana-stage.dark-gallery .ana-controls { background: var(--glass); }
+  html.embed-mode #anaYawLbl { display: none; }
+
+  html.embed-mode .embed-bar { padding: 24px var(--pad) var(--pad); }
+  html.embed-mode .embed-label { font-size: 16px; }
+  .embed-actions {
+    display: flex; align-items: center; gap: 4px 24px; flex-wrap: wrap;
+  }
+  html.embed-mode .embed-cta { height: 48px; font-size: 16px; }
+  .embed-link {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    min-height: 44px; color: var(--muted); font-size: 14px;
+    text-decoration: none; white-space: nowrap; transition: all 0.15s ease;
+  }
+  .embed-link:hover { color: var(--text); }
+
+  @media (min-width: 641px) {
+    html.embed-mode .holo-stage { padding: 88px 24px 104px; }
+    html.embed-mode .holo-top-left { top: 24px; left: var(--pad); gap: 8px; }
+    html.embed-mode .holo-eye-btn { top: 24px; right: var(--pad); }
+    html.embed-mode .holo-controls {
+      bottom: 24px; width: max-content; gap: 12px 20px;
+      padding: 8px 8px 8px 24px; border-radius: 28px;
+    }
+    html.embed-mode .ana-stage { height: auto; min-height: 440px; aspect-ratio: 2/1; }
+    html.embed-mode .ana-stage canvas { position: absolute; inset: 0; }
+    html.embed-mode .ana-header { top: 24px; left: var(--pad); }
+    html.embed-mode .ana-angle-pill { top: 24px; right: var(--pad); }
+    html.embed-mode .ana-controls {
+      left: 24px; right: 24px; bottom: 24px; gap: 8px 16px;
+      padding: 8px 8px 8px 24px; border-radius: 28px;
+    }
+  }
+  @media (max-width: 1050px) {
+    html.embed-mode .mp-layout { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) {
+    html.embed-mode { --pad: 24px; }
+    html.embed-mode .t1-controls,
+    html.embed-mode .compare-toolbar,
+    html.embed-mode .scene-bar { padding: 16px; }
+    html.embed-mode .choices .btn { padding: 0 9px; font-size: 13px; letter-spacing: 0; }
+    html.embed-mode .t1-actions { width: 100%; }
+    html.embed-mode .t1-actions .btn { flex: 1 1 auto; }
+    html.embed-mode .t1-stage,
+    html.embed-mode .compare-stage { padding: 0; gap: 2px; }
+    html.embed-mode .spec-wrap,
+    html.embed-mode .wipe-container { border-radius: 0; }
+    html.embed-mode .spec-label,
+    html.embed-mode .mp-tag,
+    html.embed-mode .wipe-badge { font-size: 11px; padding: 5px 10px; }
+    html.embed-mode .sphere-shell { aspect-ratio: auto; height: 400px; }
+    html.embed-mode .sphere-hud-bottom { width: max-content; max-width: calc(100% - 16px); }
+    html.embed-mode .sphere-hud-bottom button { padding: 0 9px; font-size: 12px; letter-spacing: 0; }
+    html.embed-mode .triptych { gap: 2px; }
+    html.embed-mode .triptych figure,
+    html.embed-mode .sbs-grid figure { border-radius: 0; }
+    html.embed-mode .holo-stage { padding: 16px; gap: 16px; }
+    html.embed-mode .holo-eye-btn { top: 16px; right: 16px; }
+    html.embed-mode .holo-top-left { padding-right: 52px; gap: 8px; }
+    html.embed-mode .holo-controls,
+    html.embed-mode .ana-stage .ana-controls { padding: 16px; border-radius: 16px; background: #2d2d2d; }
+    html.embed-mode .holo-slider { width: 100%; }
+    html.embed-mode .holo-slider span { width: 92px; }
+    html.embed-mode .holo-slider input[type=range] { flex: 1; width: auto; }
+    html.embed-mode .holo-controls .btn,
+    html.embed-mode .ana-stage .ana-btn { flex: 1 1 auto; padding: 0 12px; }
+    html.embed-mode .ana-header { position: static; order: -1; max-width: none; padding: 16px 24px 0; }
+    html.embed-mode .ana-header h3 { font-size: 18px; max-width: calc(100% - 110px); }
+    html.embed-mode .ana-header p { font-size: 12px; }
+    html.embed-mode .ana-stage.dark-gallery .ana-controls { background: #2d2d2d; }
+    html.embed-mode .ana-stage .ana-controls { margin: 0 16px 16px; }
+    html.embed-mode .embed-actions { width: 100%; flex-wrap: wrap-reverse; }
+    html.embed-mode .embed-actions a { flex: 1 1 auto; font-size: 14px; }
+  }
 
 </style>
 </head>
@@ -957,13 +1154,16 @@
 
     <div class="card">
       <div class="t1-controls" id="t1Steps">
-        <button class="btn active" data-step="0">00 · Noisy Input</button>
-        <button class="btn" data-step="1">01 · NB3 Denoised</button>
-        <button class="btn" data-step="2">02 · NB3 +4 Rising Chimes</button>
-        <button class="btn" data-step="3">03 · NB3 Box-Delete "not"</button>
-        <span style="flex:1"></span>
-        <button class="btn primary" id="t1PlayBtn">▶ Play Current Step</button>
-        <button class="btn sky" id="t1SeqBtn">▶▶ Play All 4 Steps in Sequence</button>
+        <div class="choices">
+          <button class="btn active" data-step="0">00 · Noisy Input</button>
+          <button class="btn" data-step="1">01 · NB3 Denoised</button>
+          <button class="btn" data-step="2">02 · NB3 +4 Rising Chimes</button>
+          <button class="btn" data-step="3">03 · NB3 Box-Delete "not"</button>
+        </div>
+        <div class="t1-actions">
+          <button class="btn primary" id="t1PlayBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Play Current Step</button>
+          <button class="btn sky" id="t1SeqBtn">Play All 4 Steps in Sequence</button>
+        </div>
       </div>
 
       <div class="t1-stage">
@@ -1004,9 +1204,11 @@
         <h2>T2 · Sphere 360° + Zero-Shot Multi-Channel CV (Depth · Normals · Segments)</h2>
         <p>Drag to look 360°, scroll to zoom FOV. Both 2K 360° equirectangular worlds AND all three computer-vision channels (Depth, Surface Normals, Panoptic Segmentation) were generated 100% zero-shot by Nano Banana 3—no DepthAnything, no SAM.</p>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap">
-        <button class="btn active" id="btnSceneOcean">Ocean Glass Tunnel</button>
-        <button class="btn" id="btnSceneObs">Victorian Observatory</button>
+      <div class="scene-bar" style="display:flex; gap:8px; flex-wrap:wrap">
+        <div class="choices">
+          <button class="btn active" id="btnSceneOcean">Ocean Glass Tunnel</button>
+          <button class="btn" id="btnSceneObs">Victorian Observatory</button>
+        </div>
         <button class="btn sky active" id="btnAutoOrbit">Auto-Orbit: ON</button>
       </div>
     </div>
@@ -1070,7 +1272,7 @@
 
       <div class="card mp-sidebar">
         <div style="display:flex; gap:8px;">
-          <button class="btn primary" id="mpPlayBtn" style="flex:1; justify-content:center">⏸ Pause Push-In</button>
+          <button class="btn primary" id="mpPlayBtn" style="flex:1; justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>Pause Push-In</button>
           <button class="btn" id="mpResetBtn">Reset</button>
         </div>
 
@@ -1089,7 +1291,7 @@
           <input type="range" id="mpPan" min="-1.0" max="1.0" value="0" step="0.02" />
         </div>
 
-        <div style="font-size:11.5px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; margin-top:4px">
+        <div class="mp-heading">
           Native NB3 RGBA Layers
         </div>
         <label class="layer-toggle"><span>L0 · Aurora Sky (Opaque)</span><input type="checkbox" checked data-layer="0" /></label>
@@ -1122,11 +1324,11 @@
 
     <div class="card">
       <div class="compare-toolbar">
-        <div style="display:flex; gap:8px; flex-wrap:wrap">
+        <div class="choices">
           <button class="btn active" id="t4BtnA">T4-A · 1960s Brass Camera Disassembly</button>
           <button class="btn" id="t4BtnB">T4-B · Urban Cyclist Knolling + Wall Shadow</button>
         </div>
-        <div style="display:flex; gap:8px;">
+        <div class="choices">
           <button class="btn sky active" id="t4ModeWipe">Interactive Wipe Slider</button>
           <button class="btn sky" id="t4ModeSbs">Side-by-Side</button>
         </div>
@@ -1179,7 +1381,7 @@
 
     <div class="card">
       <div class="compare-toolbar">
-        <div style="display:flex; gap:8px; flex-wrap:wrap">
+        <div class="choices">
           <button class="btn sky active" id="t5ModeTri">3-Step Pipeline View</button>
           <button class="btn sky" id="t5ModeWipe">Before / After Wipe Slider</button>
         </div>
@@ -1237,13 +1439,15 @@
 
     <div class="holo-stage" id="holoStage">
       <div class="holo-top-left" id="holoTopBar">
-        <button class="btn active" data-card="0">01 · Solaris Phoenix</button>
-        <button class="btn" data-card="1">02 · Kitsune no Ame</button>
-        <button class="btn" data-card="2">03 · Abyssal Leviathan</button>
-        <button class="btn sky" id="holoBinderBtn">🗂 Card Binder (3)</button>
+        <div class="choices">
+          <button class="btn active" data-card="0">01 · Solaris Phoenix</button>
+          <button class="btn" data-card="1">02 · Kitsune no Ame</button>
+          <button class="btn" data-card="2">03 · Abyssal Leviathan</button>
+        </div>
+        <button class="btn sky" id="holoBinderBtn">Card Binder (3)</button>
       </div>
 
-      <button class="holo-eye-btn" id="holoEyeBtn" title="Hide / Show UI for clean recording">👁</button>
+      <button class="holo-eye-btn" id="holoEyeBtn" title="Hide / Show UI for clean recording"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
 
       <!-- Studio Single Card Viewer -->
       <div class="holo-scene" id="holoScene">
@@ -1354,10 +1558,10 @@
           <span class="ana-readout" style="min-width:44px" id="anaDepthLbl">1.00x</span>
         </div>
 
-        <button class="ana-btn active" id="anaSweepBtn">⏸ Auto-Sweep</button>
+        <button class="ana-btn active" id="anaSweepBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg> Auto-Sweep</button>
         <button class="ana-btn" id="anaFrontBtn">Snap Front (0°)</button>
         <button class="ana-btn" id="anaSideBtn">Side Cloud</button>
-        <button class="ana-btn" id="anaThemeBtn">🌙 Dark Gallery</button>
+        <button class="ana-btn" id="anaThemeBtn">Dark Gallery</button>
       </div>
     </div>
 
@@ -1375,14 +1579,10 @@
 
   <!-- ==================== STANDALONE EMBED FOOTER BAR (?embed=1) ==================== -->
   <div class="embed-bar" id="embedBar">
-    <div class="embed-bar-left">
-      <span class="hud-dot"></span>
-      <strong>Nano Banana 3 on Pika</strong>
-      <span>· Interactive Demo by <a href="https://github.com/Guanys-dar" target="_blank" rel="noopener">Yuanshen Guan</a></span>
-    </div>
-    <div class="embed-bar-right">
-      <a class="embed-link-btn" id="embedFullLink" href="https://guanys-dar.github.io/nb3-feature-lab/" target="_blank" rel="noopener">Open All 7 Demos ↗</a>
-      <a class="embed-pika-btn" href="https://pika.art/apps/nano-banana" target="_blank" rel="noopener">⚡ Try on Pika ↗</a>
+    <div class="embed-label">Nano Banana 3 on Pika</div>
+    <div class="embed-actions">
+      <a class="embed-link" id="embedFullLink" href="https://guanys-dar.github.io/nb3-feature-lab/" target="_blank" rel="noopener">Open All 7 Demos<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      <a class="embed-cta" href="https://pika.art/apps/nano-banana" target="_blank" rel="noopener">Try on Pika<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
     </div>
   </div>
 
@@ -1412,6 +1612,9 @@
 
 <script>
 // ==================== UTILITIES ====================
+const EMBED = document.documentElement.classList.contains('embed-mode');
+const PLAY_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>';
+const PAUSE_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
 function writeClipboard(text, onDone) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(onDone).catch(() => fallbackCopy(text, onDone));
@@ -1465,7 +1668,7 @@ function updateEmbedLink(target) {
         window.parent.postMessage({
           type: 'nb3-lab-resize',
           tab: target,
-          height: document.documentElement.scrollHeight
+          height: Math.ceil(document.querySelector('main').getBoundingClientRect().height)
         }, '*');
       } catch (e) {}
     });
@@ -1566,7 +1769,12 @@ const t1HeadR = document.getElementById('t1HeadR');
 function selectT1(idx, autoplay=false) {
   t1Step = idx;
   const d = T1_DATA[idx];
-  document.querySelectorAll('#t1Steps button[data-step]').forEach(b => b.classList.toggle('active', Number(b.dataset.step) === idx));
+  document.querySelectorAll('#t1Steps button[data-step]').forEach(b => {
+    const on = Number(b.dataset.step) === idx;
+    b.classList.toggle('active', on);
+    const row = b.parentElement;
+    if (on) row.scrollTo({ left: b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
+  });
   document.getElementById('t1BeforeLbl').textContent = d.beforeLbl;
   document.getElementById('t1BeforeImg').src = d.beforeImg;
   document.getElementById('t1AfterLbl').textContent = d.afterLbl;
@@ -1819,10 +2027,10 @@ function initMultiplane() {
   const botEl = document.getElementById('mpBottom');
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x06080f);
+  scene.background = new THREE.Color(EMBED ? 0x181818 : 0x06080f);
 
   // Subtle dark floor grid in 3D debug view
-  const grid = new THREE.GridHelper(28, 28, 0x26324a, 0x141b29);
+  const grid = new THREE.GridHelper(28, 28, EMBED ? 0x3a3a3a : 0x26324a, EMBED ? 0x262626 : 0x141b29);
   grid.position.y = -3.8;
   scene.add(grid);
 
@@ -1842,7 +2050,7 @@ function initMultiplane() {
 
   // Yellow CameraHelper frustum visible ONLY in debug view
   const camHelper = new THREE.CameraHelper(renderCam);
-  camHelper.material.color = new THREE.Color(0xfacc15);
+  camHelper.material.color = new THREE.Color(EMBED ? 0xfff785 : 0xfacc15);
   scene.add(camHelper);
 
   // Small glowing yellow camera marker cube
@@ -1912,14 +2120,14 @@ function initMultiplane() {
 
   playBtn.onclick = () => {
     playing = !playing;
-    playBtn.textContent = playing ? '⏸ Pause Push-In' : '▶ Play Push-In';
+    playBtn.innerHTML = playing ? PAUSE_ICON + 'Pause Push-In' : PLAY_ICON + 'Play Push-In';
   };
   document.getElementById('mpResetBtn').onclick = () => {
     prog = 0; spacing = 2.2; manualPan = 0; userPanActive = false;
     progSlider.value = 0; spaceSlider.value = 2.2; panSlider.value = 0;
     document.getElementById('mpPanVal').textContent = 'Auto';
   };
-  progSlider.oninput = () => { playing = false; playBtn.textContent = '▶ Play Push-In'; prog = Number(progSlider.value) / 100; };
+  progSlider.oninput = () => { playing = false; playBtn.innerHTML = PLAY_ICON + 'Play Push-In'; prog = Number(progSlider.value) / 100; };
   spaceSlider.oninput = () => { spacing = Number(spaceSlider.value); document.getElementById('mpSpaceVal').textContent = spacing.toFixed(1); };
   panSlider.oninput = () => { userPanActive = true; manualPan = Number(panSlider.value); document.getElementById('mpPanVal').textContent = manualPan.toFixed(2); };
 
@@ -2222,7 +2430,7 @@ const HOLO_CARDS = [
     document.getElementById('holoControls').style.display = open ? 'none' : 'flex';
     legendEl.classList.toggle('visible', !open && exploded);
     binderBtn.classList.toggle('active', open);
-    binderBtn.textContent = open ? '← Back to Studio' : '🗂 Card Binder (3)';
+    binderBtn.textContent = open ? '← Back to Studio' : 'Card Binder (3)';
   }
 
   document.querySelectorAll('#holoTopBar button[data-card]').forEach(b => {
@@ -2530,7 +2738,7 @@ function initAnamorphic() {
   function setSweep(on) {
     autoSweep = on;
     sweepBtn.classList.toggle('active', on);
-    sweepBtn.textContent = on ? '⏸ Auto-Sweep' : '▶ Auto-Sweep';
+    sweepBtn.innerHTML = (on ? PAUSE_ICON : PLAY_ICON) + ' Auto-Sweep';
   }
 
   yawSlider.oninput = () => {
@@ -2555,9 +2763,10 @@ function initAnamorphic() {
   themeBtn.onclick = () => {
     const dark = stage.classList.toggle('dark-gallery');
     uniforms.uDark.value = dark ? 1.0 : 0.0;
-    themeBtn.textContent = dark ? '☀ Light Gallery' : '🌙 Dark Gallery';
+    themeBtn.textContent = dark ? 'Light Gallery' : 'Dark Gallery';
     floorShadow.material.opacity = dark ? 0.0 : 1.0;
   };
+  if (EMBED) themeBtn.onclick();
 
   stage.addEventListener('pointerdown', (e) => {
     if (e.target.closest('.ana-controls, button, input')) return;
@@ -2646,10 +2855,9 @@ function initAnamorphic() {
   if (t) activateTab(t, false);
   else updateEmbedLink('t1');
   if (document.documentElement.classList.contains('embed-mode') && window.parent !== window && typeof ResizeObserver !== 'undefined') {
-    new ResizeObserver(() => {
-      const cur = parseUrlTab() || 't1';
-      updateEmbedLink(cur);
-    }).observe(document.body);
+    const report = () => updateEmbedLink(parseUrlTab() || 't1');
+    new ResizeObserver(report).observe(document.querySelector('main'));
+    window.addEventListener('resize', report);
   }
 })();
 
